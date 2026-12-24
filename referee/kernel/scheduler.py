@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import pkgutil
+import sys
 import time
 from pathlib import Path
 
@@ -21,7 +22,7 @@ def _load(path: Path) -> object:
     spec = importlib.util.spec_from_file_location(f"referee.slots.{path.stem}", path)
     if spec is None or spec.loader is None:
         return None
-    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
@@ -60,9 +61,8 @@ def run_slot(module: object, ctx: ChangeContext, *, no_cache: bool = False,
     outcome = SlotOutcome(slot_id=manifest.slot_id, elapsed_ms=0)
     if callable(getattr(module, "run_checks", None)):
         outcome.violations = list(module.run_checks(ctx))  # type: ignore[attr-defined]
-    if callable(getattr(module, "run_targets", None)):
-        run_targets = module.run_targets  # type: ignore[attr-defined]
-        outcome.results = list(run_targets(ctx, no_cache=no_cache, name_filter=name_filter))
+    if (fn := getattr(module, "run_targets", None)) and callable(fn):
+        outcome.results = list(fn(ctx, no_cache=no_cache, name_filter=name_filter))
     outcome.elapsed_ms = int((time.monotonic() - started) * 1000)
     outcome.budget_exceeded = outcome.elapsed_ms > manifest.budget_ms
     return outcome

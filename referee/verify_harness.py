@@ -298,6 +298,7 @@ def _slot_inventory(repo_root: Path) -> list[tuple[str, SlotManifest | None, boo
             spec = importlib.util.spec_from_file_location(f"referee.slots.{path.stem}", path)
             if spec is not None and spec.loader is not None:
                 module = importlib.util.module_from_spec(spec)
+                sys.modules[spec.name] = module
                 spec.loader.exec_module(module)
         except Exception:  # noqa: BLE001 - an unimportable slot is reported as a missing MANIFEST
             module = None
