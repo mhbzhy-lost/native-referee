@@ -1,0 +1,12 @@
+id: no-test-cpp-include
+language: cpp
+severity: error
+message: "Test #includes a compiled source file"
+note: >-
+  Remove the #include of a .cpp/.mm source: every core/src/*.cpp and the matching adapters/* are
+  compiled and linked automatically by the build slot; declare the extern "C" prototype instead.
+rule:
+  kind: preproc_include
+  regex: "\\.(cpp|cc|cxx|c|mm|m)[\">]"
+files:
+  - tests/**

@@ -1,0 +1,27 @@
+id: no-adapter-concurrency
+valid:
+  - |
+    #import <Foundation/Foundation.h>
+    #include "mde/mde_c_api.h"
+    static NSString* echo(NSString* req) { return [NSString stringWithFormat:@"%@", req]; }
+  - |
+    #include <jni.h>
+    #include <string>
+    #include <vector>
+  - |
+    #include <napi/native_api.h>
+    std::string utf16_to_utf8(const uint16_t* chars, size_t len);
+invalid:
+  - |
+    #import <Foundation/Foundation.h>
+    #import <mutex>
+    static NSString* echo(NSString* req) { std::mutex m; return [NSString stringWithFormat:@"%@", req]; }
+  - |
+    #include <mutex>
+  - |
+    #include <thread>
+  - |
+    #import <thread>
+    void f() { @autoreleasepool { std::thread t; } }
+  - |
+    std::mutex m;

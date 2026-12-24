@@ -1,0 +1,332 @@
+[
+  {
+    "name": "sync_echo_utf8_emoji",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"11111111111111111111111111111111\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"echo\\\":{\\\"mode\\\":\\\"sync_result\\\",\\\"result\\\":{\\\"echo\\\":\\\"$params\\\"}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"echo\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-emoji-1",
+      "ability": "demo",
+      "api": "echo",
+      "params": {"text": "hello 🚀 引擎"}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"echo": {"text": "hello 🚀 引擎"}}
+  },
+  {
+    "name": "auto_call_id_when_omitted",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"11111111111111111111111111111111\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"ping\\\":{\\\"mode\\\":\\\"sync_result\\\",\\\"result\\\":{\\\"pong\\\":true}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"ping\"]}}]}]}]}"
+    ],
+    "request": {
+      "ability": "demo",
+      "api": "ping",
+      "params": {}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_call_id_prefix": "mde-call-",
+    "expected_data": {"pong": true}
+  },
+  {
+    "name": "streaming_events_and_reserved_filter",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"22222222222222222222222222222222\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"stream\\\":{\\\"mode\\\":\\\"async_stream\\\",\\\"events\\\":[{\\\"name\\\":\\\"progress\\\",\\\"data\\\":{\\\"pct\\\":50}},{\\\"name\\\":\\\"custom_tick\\\",\\\"data\\\":{\\\"k\\\":1}},{\\\"name\\\":\\\"then\\\",\\\"data\\\":{\\\"bad\\\":1}},{\\\"name\\\":\\\"__proto__\\\",\\\"data\\\":{\\\"bad\\\":2}}],\\\"result\\\":{\\\"done\\\":true}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"stream\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-stream-1",
+      "ability": "demo",
+      "api": "stream",
+      "params": {},
+      "events": ["progress", "then"]
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"done": true},
+    "expected_events": [
+      {"name": "progress", "data": {"pct": 50}},
+      {"name": "onEvent", "data": {"event": "custom_tick", "data": {"k": 1}}}
+    ]
+  },
+  {
+    "name": "duplicate_terminal_result_ignored",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"33333333333333333333333333333333\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"dup\\\":{\\\"mode\\\":\\\"async_stream\\\",\\\"events\\\":[],\\\"result\\\":{\\\"first\\\":true},\\\"duplicate_result\\\":true,\\\"late_event\\\":{\\\"name\\\":\\\"progress\\\",\\\"data\\\":{\\\"pct\\\":99}}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"dup\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-dup-1",
+      "ability": "demo",
+      "api": "dup",
+      "params": {},
+      "events": ["progress"]
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"first": true},
+    "expected_events": []
+  },
+  {
+    "name": "js_throw_preserves_nested_error",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"44444444444444444444444444444444\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"throw_err\\\":{\\\"mode\\\":\\\"throw\\\",\\\"code\\\":500,\\\"message\\\":\\\"boom\\\",\\\"detail\\\":{\\\"nested\\\":{\\\"reason\\\":\\\"x\\\"}}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"throw_err\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-throw-1",
+      "ability": "demo",
+      "api": "throw_err",
+      "params": {}
+    },
+    "expected_status": 10,
+    "expected_ok": false,
+    "expected_code": 10,
+    "expected_error_detail": {"nested": {"reason": "x"}}
+  },
+  {
+    "name": "non_serializable_cyclic_degrades_null",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"55555555555555555555555555555555\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"cyclic\\\":{\\\"mode\\\":\\\"non_serializable\\\"}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"cyclic\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-cyc-1",
+      "ability": "demo",
+      "api": "cyclic",
+      "params": {}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": null
+  },
+  {
+    "name": "unknown_ability_not_found",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-nf-1",
+      "ability": "missing_mod",
+      "api": "run",
+      "params": {}
+    },
+    "expected_status": 5,
+    "expected_ok": false,
+    "expected_code": 5
+  },
+  {
+    "name": "unknown_api_not_found",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"11111111111111111111111111111111\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"echo\\\":{\\\"mode\\\":\\\"sync_result\\\",\\\"result\\\":{\\\"ok\\\":true}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"echo\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-nf-2",
+      "ability": "demo",
+      "api": "no_such_api",
+      "params": {}
+    },
+    "expected_status": 5,
+    "expected_ok": false,
+    "expected_code": 5
+  },
+  {
+    "name": "reverse_host_sync_success",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"66666666666666666666666666666666\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"call_host_sync\\\":{\\\"mode\\\":\\\"reverse_sync\\\",\\\"target_ability\\\":\\\"storage\\\",\\\"target_api\\\":\\\"get\\\"}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"call_host_sync\"]}}]}]}]}"
+    ],
+    "mock_host": {
+      "sync_reply": "{\"status_code\":1,\"type\":\"result\",\"data\":{\"val\":\"ok-42\"}}"
+    },
+    "request": {
+      "call_id": "cid-rev-sync-1",
+      "ability": "demo",
+      "api": "call_host_sync",
+      "params": {"key": "k1"}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"host": {"ok": true, "data": {"val": "ok-42"}}}
+  },
+  {
+    "name": "reverse_host_sync_empty_finish_error",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"66666666666666666666666666666666\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"call_host_sync\\\":{\\\"mode\\\":\\\"reverse_sync\\\",\\\"target_ability\\\":\\\"storage\\\",\\\"target_api\\\":\\\"get\\\"}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"call_host_sync\"]}}]}]}]}"
+    ],
+    "mock_host": {
+      "sync_reply": "{\"status_code\":99,\"type\":\"finish\",\"data\":null}"
+    },
+    "request": {
+      "call_id": "cid-rev-sync-2",
+      "ability": "demo",
+      "api": "call_host_sync",
+      "params": {"key": "k2"}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"host": {"ok": false, "original_status_code": 99}}
+  },
+  {
+    "name": "reverse_host_async_nested_status_not_finish",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"demo\",\"file_type\":\"js\",\"resource_id\":\"demo\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:demo:js:demo:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/demo.js\",\"md5\":\"77777777777777777777777777777777\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"demo\\\",\\\"handlers\\\":{\\\"call_host_async\\\":{\\\"mode\\\":\\\"reverse_async\\\",\\\"target_ability\\\":\\\"net\\\",\\\"target_api\\\":\\\"watch\\\"}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"demo\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"call_host_async\"]}}]}]}]}"
+    ],
+    "mock_host": {
+      "async_replies": [
+        "{\"status_code\":1,\"type\":\"result\",\"data\":{\"status_code\":99,\"step\":1}}",
+        "{\"status_code\":1,\"type\":\"tick\",\"data\":{\"step\":2}}",
+        "{\"status_code\":99,\"type\":\"finish\",\"data\":null}",
+        "{\"status_code\":1,\"type\":\"late\",\"data\":{\"step\":3}}"
+      ]
+    },
+    "request": {
+      "call_id": "cid-rev-async-1",
+      "ability": "demo",
+      "api": "call_host_async",
+      "params": {}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "received": [
+        {"type": "result", "data": {"status_code": 99, "step": 1}},
+        {"type": "tick", "data": {"step": 2}}
+      ],
+      "finished": true
+    }
+  },
+  {
+    "name": "hot_reload_and_authoritative_eviction",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"vm\",\"file_type\":\"js\",\"resource_id\":\"vm\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:vm:js:vm:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/vm1.js\",\"md5\":\"88888888888888888888888888888881\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"ver_mod\\\",\\\"handlers\\\":{\\\"ver\\\":{\\\"mode\\\":\\\"sync_result\\\",\\\"result\\\":{\\\"ver\\\":1}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"ver_mod\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"ver\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "cid-hr-1",
+      "ability": "ver_mod",
+      "api": "ver",
+      "params": {}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {"ver": 1},
+    "post_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"2\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"vm\",\"file_type\":\"js\",\"resource_id\":\"vm\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:vm:js:vm:2.0.0:ios\",\"version\":\"2.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/vm2.js\",\"md5\":\"88888888888888888888888888888882\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"ability\\\",\\\"ability\\\":\\\"ver_mod\\\",\\\"handlers\\\":{\\\"ver\\\":{\\\"mode\\\":\\\"sync_result\\\",\\\"result\\\":{\\\"ver\\\":2}}}}\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"ver_mod\",\"semver\":\"2.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"ver\"]}}]}]}]}",
+    "post_request": {
+      "call_id": "cid-hr-2",
+      "ability": "ver_mod",
+      "api": "ver",
+      "params": {}
+    },
+    "post_expected_status": 0,
+    "post_expected_data": {"ver": 2},
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"3\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"0123456789abcdef0123456789abcdef\",\"size\":10,\"script\":\"{\\\"kind\\\":\\\"base\\\",\\\"version\\\":\\\"1.0.0\\\"}\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]}]}]}",
+    "evict_request": {
+      "call_id": "cid-hr-3",
+      "ability": "ver_mod",
+      "api": "ver",
+      "params": {}
+    },
+    "evict_expected_status": 5
+  }
+]

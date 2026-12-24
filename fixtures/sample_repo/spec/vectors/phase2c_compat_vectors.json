@@ -1,0 +1,114 @@
+[
+  {
+    "name": "cjs_module_exports",
+    "description": "CommonJS 对象字面量导出：module.exports = { ... }，处理器带参数并返回结构化结果",
+    "ability": "compat.cjs",
+    "script": "var tag = 'cjs';\nmodule.exports = {\n  up: function (p) { return { text: String(p.text).toUpperCase(), tag: tag }; },\n  plain: function () { return 'plain'; }\n};",
+    "apis": ["up", "plain"],
+    "not_exported": ["missing"],
+    "expect": {
+      "up": { "params": { "text": "abc" }, "result": { "text": "ABC", "tag": "cjs" } },
+      "plain": { "params": {}, "result": "plain" }
+    }
+  },
+  {
+    "name": "cjs_exports_fn",
+    "description": "CommonJS 逐项导出：exports.fn = function ...",
+    "ability": "compat.exports",
+    "script": "exports.alpha = function () { return 1; };\nexports.beta = function () { return 2; };",
+    "apis": ["alpha", "beta"],
+    "not_exported": ["gamma"],
+    "expect": {
+      "alpha": { "params": {}, "result": 1 },
+      "beta": { "params": {}, "result": 2 }
+    }
+  },
+  {
+    "name": "umd_factory",
+    "description": "UMD 工厂返回对象字面量，再赋给 module.exports",
+    "ability": "compat.umd",
+    "script": "(function (root, factory) {\n  module.exports = factory();\n}(this, function () {\n  return {\n    make: function (p) { return 'u' + p.n; },\n    zero: function () { return 0; }\n  };\n}));",
+    "apis": ["make", "zero"],
+    "not_exported": ["factory"],
+    "expect": {
+      "make": { "params": { "n": 7 }, "result": "u7" },
+      "zero": { "params": {}, "result": 0 }
+    }
+  },
+  {
+    "name": "es_module_default",
+    "description": "转译后的 ES Module：module.exports = { __esModule: true, default: { ... } }，取 default 对象",
+    "ability": "compat.esm",
+    "script": "module.exports = {\n  __esModule: true,\n  default: {\n    greet: function (p) { return 'hi ' + p.who; }\n  }\n};",
+    "apis": ["greet"],
+    "not_exported": ["default", "__esModule"],
+    "expect": {
+      "greet": { "params": { "who": "mde" }, "result": "hi mde" }
+    }
+  },
+  {
+    "name": "use_strict_first_line",
+    "description": "内层脚本首行 \"use strict\" 作为指令序言生效（this === undefined），行号不偏移",
+    "ability": "compat.strict",
+    "script": "\"use strict\";\nmodule.exports = {\n  isStrict: function () { return (function () { return this === undefined; })(); }\n};",
+    "apis": ["isStrict"],
+    "not_exported": [],
+    "strict_first_line": true,
+    "expect": {
+      "isStrict": { "params": {}, "result": true }
+    }
+  },
+  {
+    "name": "collide_a",
+    "description": "顶层 var 碰撞隔离（甲）：两个 CJS 能力都声明顶层 shared，互不可见",
+    "ability": "compat.collide.a",
+    "script": "var shared = 1;\nshared = shared + 1;\nmodule.exports = { read: function () { return shared; } };",
+    "apis": ["read"],
+    "not_exported": [],
+    "expect": {
+      "read": { "params": {}, "result": 2 }
+    }
+  },
+  {
+    "name": "collide_b",
+    "description": "顶层 var 碰撞隔离（乙）：同名的 shared 只累加自己的常量",
+    "ability": "compat.collide.b",
+    "script": "var shared = 1;\nshared = shared + 10;\nmodule.exports = { read: function () { return shared; } };",
+    "apis": ["read"],
+    "not_exported": [],
+    "expect": {
+      "read": { "params": {}, "result": 11 }
+    }
+  },
+  {
+    "name": "native_precedence",
+    "description": "原生注册 __mdeModules[name] 优先于 module.exports：后者不覆盖、其多余 API 不注册",
+    "ability": "compat.native",
+    "script": "__mdeModules[\"compat.native\"] = { ping: function () { return 'native'; } };\nmodule.exports = { pong: function () { return 'cjs'; } };",
+    "apis": ["ping"],
+    "not_exported": ["pong"],
+    "expect": {
+      "ping": { "params": {}, "result": "native" }
+    }
+  },
+  {
+    "name": "special_ability_name",
+    "description": "能力名含引号与反斜杠：注册器中的名字经 JSON 转义，包裹/解包保持幂等",
+    "ability": "compat.\"quoted\"\\name",
+    "script": "module.exports = { ping: function () { return 'ok'; } };",
+    "apis": ["ping"],
+    "not_exported": [],
+    "expect": {
+      "ping": { "params": {}, "result": "ok" }
+    }
+  },
+  {
+    "name": "syntax_error_keeps_line",
+    "description": "语法错误探针：COMPILE_ONLY 重新解析解包源码，报出模块自身的 1 基行号（第 3 行）",
+    "ability": "compat.broken",
+    "script": "module.exports = {\n  ping: function () {\n    return (;",
+    "apis": ["ping"],
+    "not_exported": [],
+    "syntax_error_line": 3
+  }
+]

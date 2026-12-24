@@ -1,0 +1,18 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "name",
+      "request_raw",
+      "expected_status",
+      "expected_response_raw"
+    ],
+    "properties": {
+      "name": { "type": "string" },
+      "request_raw": { "type": "string" },
+      "expected_status": { "type": "integer" },
+      "expected_response_raw": { "type": "string" }
+    }
+  }
+}

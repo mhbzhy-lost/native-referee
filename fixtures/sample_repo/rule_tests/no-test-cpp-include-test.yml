@@ -1,0 +1,15 @@
+id: no-test-cpp-include
+valid:
+  - |
+    #include "mde/mde_c_api.h"
+  - |
+    #include <cstdint>
+    #include "mde_check.h"
+    #include "mini_json.hpp"
+invalid:
+  - |
+    #include "../../core/src/x.cpp"
+  - |
+    #include <foo.mm>
+  - |
+    #include "y.mm"

@@ -1,0 +1,17 @@
+{
+  "compatibleSdkVersion": 12,
+  "runtimeOS": "HarmonyOS",
+  "apiType": "stageMode",
+  "buildOption": {
+    "externalNativeOptions": {
+      "path": "./src/main/cpp/CMakeLists.txt",
+      "arguments": "",
+      "cppFlags": ""
+    }
+  },
+  "buildModeSet": [{ "name": "debug" }, { "name": "release" }],
+  "targets": [
+    { "name": "default" },
+    { "name": "ohosTest" }
+  ]
+}

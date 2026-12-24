@@ -1,0 +1,1654 @@
+[
+  {
+    "name": "qjs_sync_es2020",
+    "description": "ES2020 同步处理器：箭头函数、参数解构与默认值、模板字符串、?? 与展开运算；宿主通过 eval_script 预注入的辅助全局在模块内可见",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"calc\",\"file_type\":\"js\",\"resource_id\":\"calc\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:calc:js:calc:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/calc.js\",\"md5\":\"d04df3967d473003be42af39e1eb0b0b\",\"size\":10,\"script\":\"__mdeModules[\\\"calc\\\"] = {\\n  compute: ({ a, b, op = \\\"+\\\" }, events) => {\\n    const ops = { \\\"+\\\": (x, y) => x + y, \\\"*\\\": (x, y) => x * y };\\n    const fn = ops[op] ?? ops[\\\"+\\\"];\\n    return { op, expr: `${a} ${op} ${b}`, value: fn(a, b), sign: __mdeSign(a), helper: __mdeHelper.tag() };\\n  },\\n  describe: (params, events) => ({\\n    api: \\\"describe\\\",\\n    tags: [...(params.tags ?? []), \\\"calc\\\"],\\n    hasCompute: typeof __mdeModules.calc.compute === \\\"function\\\",\\n  }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"calc\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"compute\",\"describe\"]}}]}]}]}"
+    ],
+    "eval_scripts": [
+      {
+        "module_key": "helper:fmt",
+        "source": "function __mdeSign(n) { return n > 0 ? \"pos\" : \"nonpos\"; }\nglobalThis.__mdeHelper = { tag: () => \"v1\" };\n",
+        "expected_status": 0
+      }
+    ],
+    "request": {
+      "call_id": "qjs-sync-1",
+      "ability": "calc",
+      "api": "compute",
+      "params": {
+        "a": 6,
+        "b": 7,
+        "op": "*"
+      }
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "op": "*",
+      "expr": "6 * 7",
+      "value": 42,
+      "sign": "pos",
+      "helper": "v1"
+    },
+    "expected_events": [],
+    "post_request": {
+      "call_id": "qjs-sync-2",
+      "ability": "calc",
+      "api": "describe",
+      "params": {
+        "tags": [
+          "math"
+        ]
+      }
+    },
+    "post_expected_status": 0,
+    "post_expected_ok": true,
+    "post_expected_code": 0,
+    "post_expected_data": {
+      "api": "describe",
+      "tags": [
+        "math",
+        "calc"
+      ],
+      "hasCompute": true
+    },
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"calc\",\"file_type\":\"js\",\"resource_id\":\"calc\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:calc:js:calc:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/calc.js\",\"md5\":\"d04df3967d473003be42af39e1eb0b0b\",\"size\":10,\"script\":\"__mdeModules[\\\"calc\\\"] = {\\n  compute: ({ a, b, op = \\\"+\\\" }, events) => {\\n    const ops = { \\\"+\\\": (x, y) => x + y, \\\"*\\\": (x, y) => x * y };\\n    const fn = ops[op] ?? ops[\\\"+\\\"];\\n    return { op, expr: `${a} ${op} ${b}`, value: fn(a, b), sign: __mdeSign(a), helper: __mdeHelper.tag() };\\n  },\\n  describe: (params, events) => ({\\n    api: \\\"describe\\\",\\n    tags: [...(params.tags ?? []), \\\"calc\\\"],\\n    hasCompute: typeof __mdeModules.calc.compute === \\\"function\\\",\\n  }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"calc\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"compute\",\"describe\"]}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-sync-3",
+      "ability": "calc",
+      "api": "compute",
+      "params": {
+        "a": -1,
+        "b": 2
+      }
+    },
+    "evict_expected_status": 0,
+    "evict_expected_ok": true,
+    "evict_expected_code": 0,
+    "evict_expected_data": {
+      "op": "+",
+      "expr": "-1 + 2",
+      "value": 1,
+      "sign": "nonpos",
+      "helper": "v1"
+    }
+  },
+  {
+    "name": "qjs_async_promise_microtasks",
+    "description": "async/await 与返回 Promise：处理器返回的 thenable 在 drain_microtasks 内结算，事件在微任务中发出；async 函数抛出的 Error 被捕获为 detail",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"tasks\",\"file_type\":\"js\",\"resource_id\":\"tasks\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:tasks:js:tasks:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/tasks.js\",\"md5\":\"a7514271371feeaf8a5f6d40e60d835a\",\"size\":10,\"script\":\"__mdeModules[\\\"tasks\\\"] = {\\n  double: async (params, events) => {\\n    if (params.n < 0) throw new RangeError(\\\"negative input\\\");\\n    const step = await Promise.resolve(params.n);\\n    events.emit(\\\"step\\\", { n: step });\\n    const doubled = await Promise.resolve(step * 2);\\n    return { v: doubled, tail: true };\\n  },\\n  settleInThen: (params, events) =>\\n    Promise.resolve(params.y).then((y) => {\\n      events.emit(\\\"late\\\", y);\\n      return { y: y + 1 };\\n    }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"tasks\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"double\",\"settleInThen\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-async-1",
+      "ability": "tasks",
+      "api": "double",
+      "params": {
+        "n": 21
+      }
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "v": 42,
+      "tail": true
+    },
+    "expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "step",
+          "data": {
+            "n": 21
+          }
+        }
+      }
+    ],
+    "post_request": {
+      "call_id": "qjs-async-2",
+      "ability": "tasks",
+      "api": "settleInThen",
+      "params": {
+        "y": 1
+      }
+    },
+    "post_expected_status": 0,
+    "post_expected_ok": true,
+    "post_expected_code": 0,
+    "post_expected_data": {
+      "y": 2
+    },
+    "post_expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "late",
+          "data": 1
+        }
+      }
+    ],
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-async-3",
+          "ability": "tasks",
+          "api": "double",
+          "params": {
+            "n": -1
+          }
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "RangeError",
+          "message": "negative input",
+          "stack": "    at double (ability:tasks:3:43)\n"
+        }
+      }
+    ],
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"tasks\",\"file_type\":\"js\",\"resource_id\":\"tasks\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:tasks:js:tasks:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/tasks.js\",\"md5\":\"a7514271371feeaf8a5f6d40e60d835a\",\"size\":10,\"script\":\"__mdeModules[\\\"tasks\\\"] = {\\n  double: async (params, events) => {\\n    if (params.n < 0) throw new RangeError(\\\"negative input\\\");\\n    const step = await Promise.resolve(params.n);\\n    events.emit(\\\"step\\\", { n: step });\\n    const doubled = await Promise.resolve(step * 2);\\n    return { v: doubled, tail: true };\\n  },\\n  settleInThen: (params, events) =>\\n    Promise.resolve(params.y).then((y) => {\\n      events.emit(\\\"late\\\", y);\\n      return { y: y + 1 };\\n    }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"tasks\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"double\",\"settleInThen\"]}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-async-4",
+      "ability": "tasks",
+      "api": "double",
+      "params": {
+        "n": 5
+      }
+    },
+    "evict_expected_status": 0,
+    "evict_expected_ok": true,
+    "evict_expected_code": 0,
+    "evict_expected_data": {
+      "v": 10,
+      "tail": true
+    },
+    "evict_expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "step",
+          "data": {
+            "n": 5
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "qjs_named_events",
+    "description": "命名事件通道：events.emit(name, payload) 与显式注册的 events[name](payload)；未注册的名称走通用 onEvent 通道，空 payload 归一为 {}，未注册方法不可调用",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"ev\",\"file_type\":\"js\",\"resource_id\":\"ev\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:ev:js:ev:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/ev.js\",\"md5\":\"8a34bb568d19315f87ac2b5777fc1d98\",\"size\":10,\"script\":\"__mdeModules[\\\"ev\\\"] = {\\n  all: (params, events) => {\\n    const out = {};\\n    out.progress = events.emit(\\\"progress\\\", { pct: 10 });\\n    out.onStep1 = events.onStep(1) === undefined;\\n    out.onStep2 = events.onStep({ step: 2 }) === undefined;\\n    out.noPayload = events.emit(\\\"noPayload\\\");\\n    out.nullPayload = events.emit(\\\"nullPayload\\\", null);\\n    out.undefPayload = events.emit(\\\"undefPayload\\\", undefined);\\n    out.after = typeof events.after;\\n    return out;\\n  },\\n  after: (params, events) => null,\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"ev\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"all\",\"after\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-events-1",
+      "ability": "ev",
+      "api": "all",
+      "params": {},
+      "events": [
+        "onStep"
+      ]
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "progress": true,
+      "onStep1": true,
+      "onStep2": true,
+      "noPayload": true,
+      "nullPayload": true,
+      "undefPayload": true,
+      "after": "undefined"
+    },
+    "expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "progress",
+          "data": {
+            "pct": 10
+          }
+        }
+      },
+      {
+        "name": "onStep",
+        "data": 1
+      },
+      {
+        "name": "onStep",
+        "data": {
+          "step": 2
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "noPayload",
+          "data": {}
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "nullPayload",
+          "data": {}
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "undefPayload",
+          "data": {}
+        }
+      }
+    ],
+    "post_request": {
+      "call_id": "qjs-events-2",
+      "ability": "ev",
+      "api": "after",
+      "params": {}
+    },
+    "post_expected_status": 0,
+    "post_expected_ok": true,
+    "post_expected_code": 0,
+    "post_expected_data": null,
+    "post_expected_events": [],
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-events-3",
+          "ability": "ev",
+          "api": "all",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "TypeError",
+          "message": "not a function",
+          "stack": "    at all (ability:ev:5:32)\n"
+        }
+      }
+    ]
+  },
+  {
+    "name": "qjs_deferred_async_host_callback",
+    "description": "events.defer() 延迟结算：处理器返回值被忽略，由 __mdeHost.asyncCall 的宿主回调以 events.result 结算；宿主 status_code 1 为中间回复，99 为终结回复",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"net\",\"file_type\":\"js\",\"resource_id\":\"net\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:net:js:net:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/net.js\",\"md5\":\"a4f6377999b976fc9aea386848f4f795\",\"size\":10,\"script\":\"__mdeModules[\\\"net\\\"] = {\\n  fetch: (params, events) => {\\n    events.defer();\\n    events.emit(\\\"started\\\", { url: params.url });\\n    __mdeHost.asyncCall(\\\"net\\\", \\\"fetch\\\", { url: params.url }, (reply) => {\\n      events.emit(\\\"reply\\\", reply);\\n      if (reply.status_code === 1) {\\n        events.emit(\\\"progress\\\", reply.data);\\n        return;\\n      }\\n      events.result({ done: true, bytes: reply.data.bytes });\\n    });\\n    return { ignored: true };\\n  },\\n  fetchNoDefer: (params, events) => {\\n    __mdeHost.asyncCall(\\\"net\\\", \\\"fetch\\\", { url: params.url }, (reply) => {\\n      events.result({ from: \\\"callback\\\" });\\n    });\\n    return { from: \\\"return\\\" };\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"net\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"fetch\",\"fetchNoDefer\"]}}]}]}]}"
+    ],
+    "mock_host": {
+      "async_replies": [
+        {
+          "status_code": 1,
+          "data": {
+            "received": 10
+          }
+        },
+        {
+          "status_code": 99,
+          "data": {
+            "bytes": 10
+          }
+        }
+      ]
+    },
+    "request": {
+      "call_id": "qjs-defer-1",
+      "ability": "net",
+      "api": "fetch",
+      "params": {
+        "url": "https://cdn.mde/a.bin"
+      }
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "done": true,
+      "bytes": 10
+    },
+    "expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "started",
+          "data": {
+            "url": "https://cdn.mde/a.bin"
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "reply",
+          "data": {
+            "status_code": 1,
+            "data": {
+              "received": 10
+            }
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "progress",
+          "data": {
+            "received": 10
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "reply",
+          "data": {
+            "status_code": 99,
+            "data": {
+              "bytes": 10
+            }
+          }
+        }
+      }
+    ],
+    "expected_host_calls": {
+      "sync": 0,
+      "async": 1,
+      "ability": "net",
+      "api": "fetch",
+      "params": {
+        "url": "https://cdn.mde/a.bin"
+      }
+    },
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-defer-2",
+          "ability": "net",
+          "api": "fetchNoDefer",
+          "params": {
+            "url": "https://cdn.mde/b.bin"
+          }
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "from": "callback"
+        },
+        "expected_events": [],
+        "expected_host_calls": {
+          "sync": 0,
+          "async": 2,
+          "ability": "net",
+          "api": "fetch",
+          "params": {
+            "url": "https://cdn.mde/b.bin"
+          }
+        }
+      }
+    ],
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"net\",\"file_type\":\"js\",\"resource_id\":\"net\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:net:js:net:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/net.js\",\"md5\":\"a4f6377999b976fc9aea386848f4f795\",\"size\":10,\"script\":\"__mdeModules[\\\"net\\\"] = {\\n  fetch: (params, events) => {\\n    events.defer();\\n    events.emit(\\\"started\\\", { url: params.url });\\n    __mdeHost.asyncCall(\\\"net\\\", \\\"fetch\\\", { url: params.url }, (reply) => {\\n      events.emit(\\\"reply\\\", reply);\\n      if (reply.status_code === 1) {\\n        events.emit(\\\"progress\\\", reply.data);\\n        return;\\n      }\\n      events.result({ done: true, bytes: reply.data.bytes });\\n    });\\n    return { ignored: true };\\n  },\\n  fetchNoDefer: (params, events) => {\\n    __mdeHost.asyncCall(\\\"net\\\", \\\"fetch\\\", { url: params.url }, (reply) => {\\n      events.result({ from: \\\"callback\\\" });\\n    });\\n    return { from: \\\"return\\\" };\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"net\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"fetch\",\"fetchNoDefer\"]}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-defer-3",
+      "ability": "net",
+      "api": "fetch",
+      "params": {
+        "url": "https://cdn.mde/c.bin"
+      }
+    },
+    "evict_expected_status": 0,
+    "evict_expected_ok": true,
+    "evict_expected_code": 0,
+    "evict_expected_data": {
+      "done": true,
+      "bytes": 10
+    },
+    "evict_expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "started",
+          "data": {
+            "url": "https://cdn.mde/c.bin"
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "reply",
+          "data": {
+            "status_code": 1,
+            "data": {
+              "received": 10
+            }
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "progress",
+          "data": {
+            "received": 10
+          }
+        }
+      },
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "reply",
+          "data": {
+            "status_code": 99,
+            "data": {
+              "bytes": 10
+            }
+          }
+        }
+      }
+    ],
+    "evict_expected_host_calls": {
+      "sync": 0,
+      "async": 3,
+      "ability": "net",
+      "api": "fetch",
+      "params": {
+        "url": "https://cdn.mde/c.bin"
+      }
+    }
+  },
+  {
+    "name": "qjs_reserved_event_keys",
+    "description": "保留事件名（then/catch/finally/__proto__/constructor/prototype/toJSON/emit/defer/result/error）：emit 返回 false 且不发出事件，显式注册表中的保留名被忽略；events 对象无原型",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"res\",\"file_type\":\"js\",\"resource_id\":\"res\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:res:js:res:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/res.js\",\"md5\":\"dec0b493a051f938eadb95cafde3987b\",\"size\":10,\"script\":\"__mdeModules[\\\"res\\\"] = {\\n  probe: (params, events) => {\\n    const keys = [\\\"then\\\", \\\"catch\\\", \\\"finally\\\", \\\"__proto__\\\", \\\"constructor\\\", \\\"prototype\\\", \\\"toJSON\\\", \\\"emit\\\", \\\"defer\\\", \\\"result\\\", \\\"error\\\"];\\n    const out = { results: [], types: [] };\\n    for (const k of keys) {\\n      out.results.push([k, events.emit(k, 1)]);\\n      out.types.push([k, typeof events[k]]);\\n    }\\n    out.explicitProbe = typeof events.probe;\\n    out.probeResult = typeof events.probe === \\\"function\\\" ? events.probe({ ok: true }) === undefined : null;\\n    out.protoIsNull = Object.getPrototypeOf(events) === null;\\n    out.hasOwnProto = Object.prototype.hasOwnProperty.call(events, \\\"__proto__\\\");\\n    return out;\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"res\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"probe\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-reserved-1",
+      "ability": "res",
+      "api": "probe",
+      "params": {},
+      "events": [
+        "probe",
+        "toJSON",
+        "emit"
+      ]
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "results": [
+        [
+          "then",
+          false
+        ],
+        [
+          "catch",
+          false
+        ],
+        [
+          "finally",
+          false
+        ],
+        [
+          "__proto__",
+          false
+        ],
+        [
+          "constructor",
+          false
+        ],
+        [
+          "prototype",
+          false
+        ],
+        [
+          "toJSON",
+          false
+        ],
+        [
+          "emit",
+          false
+        ],
+        [
+          "defer",
+          false
+        ],
+        [
+          "result",
+          false
+        ],
+        [
+          "error",
+          false
+        ]
+      ],
+      "types": [
+        [
+          "then",
+          "undefined"
+        ],
+        [
+          "catch",
+          "undefined"
+        ],
+        [
+          "finally",
+          "undefined"
+        ],
+        [
+          "__proto__",
+          "undefined"
+        ],
+        [
+          "constructor",
+          "undefined"
+        ],
+        [
+          "prototype",
+          "undefined"
+        ],
+        [
+          "toJSON",
+          "undefined"
+        ],
+        [
+          "emit",
+          "function"
+        ],
+        [
+          "defer",
+          "function"
+        ],
+        [
+          "result",
+          "function"
+        ],
+        [
+          "error",
+          "function"
+        ]
+      ],
+      "explicitProbe": "function",
+      "probeResult": true,
+      "protoIsNull": true,
+      "hasOwnProto": false
+    },
+    "expected_events": [
+      {
+        "name": "probe",
+        "data": {
+          "ok": true
+        }
+      }
+    ],
+    "post_request": {
+      "call_id": "qjs-reserved-2",
+      "ability": "res",
+      "api": "probe",
+      "params": {}
+    },
+    "post_expected_status": 0,
+    "post_expected_ok": true,
+    "post_expected_code": 0,
+    "post_expected_data": {
+      "results": [
+        [
+          "then",
+          false
+        ],
+        [
+          "catch",
+          false
+        ],
+        [
+          "finally",
+          false
+        ],
+        [
+          "__proto__",
+          false
+        ],
+        [
+          "constructor",
+          false
+        ],
+        [
+          "prototype",
+          false
+        ],
+        [
+          "toJSON",
+          false
+        ],
+        [
+          "emit",
+          false
+        ],
+        [
+          "defer",
+          false
+        ],
+        [
+          "result",
+          false
+        ],
+        [
+          "error",
+          false
+        ]
+      ],
+      "types": [
+        [
+          "then",
+          "undefined"
+        ],
+        [
+          "catch",
+          "undefined"
+        ],
+        [
+          "finally",
+          "undefined"
+        ],
+        [
+          "__proto__",
+          "undefined"
+        ],
+        [
+          "constructor",
+          "undefined"
+        ],
+        [
+          "prototype",
+          "undefined"
+        ],
+        [
+          "toJSON",
+          "undefined"
+        ],
+        [
+          "emit",
+          "function"
+        ],
+        [
+          "defer",
+          "function"
+        ],
+        [
+          "result",
+          "function"
+        ],
+        [
+          "error",
+          "function"
+        ]
+      ],
+      "explicitProbe": "undefined",
+      "probeResult": null,
+      "protoIsNull": true,
+      "hasOwnProto": false
+    },
+    "post_expected_events": []
+  },
+  {
+    "name": "qjs_exception_capture",
+    "description": "JS 语法/运行时异常捕获：eval_script 的 SyntaxError/ReferenceError 与模块加载失败以 {name,message,stack} 原样进入 envelope.error；处理器抛出的 Error 进入 error.detail，非 Error 值以 Throw 包装，events.error 结算",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"exc\",\"file_type\":\"js\",\"resource_id\":\"exc\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:exc:js:exc:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/exc.js\",\"md5\":\"ebda42efd7947bbfb4963dcd018541cf\",\"size\":10,\"script\":\"__mdeModules[\\\"exc\\\"] = {\\n  type: (params, events) => {\\n    const obj = null;\\n    return obj.prop;\\n  },\\n  custom: (params, events) => {\\n    throw new RangeError(\\\"out of range\\\");\\n  },\\n  plain: (params, events) => {\\n    throw { code: 42, reason: \\\"plain\\\" };\\n  },\\n  asyncThrow: async (params, events) => {\\n    throw new TypeError(\\\"async type\\\");\\n  },\\n  viaError: (params, events) => {\\n    events.error(new Error(\\\"via error\\\"));\\n    return { unreachable: true };\\n  },\\n  viaErrorObj: (params, events) => {\\n    events.error({ code: 404, message: \\\"not found\\\" });\\n    return { unreachable: true };\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"exc\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"type\",\"custom\",\"plain\",\"asyncThrow\",\"viaError\",\"viaErrorObj\"]}}]}]}]}"
+    ],
+    "eval_scripts": [
+      {
+        "module_key": "helper:broken",
+        "source": "const = ;\n",
+        "expected_status": 10,
+        "expected_error": {
+          "name": "SyntaxError",
+          "message": "variable name expected",
+          "stack": "    at helper:broken:1:7\n"
+        }
+      },
+      {
+        "module_key": "helper:missing",
+        "source": "notDefined + 1;\n",
+        "expected_status": 10,
+        "expected_error": {
+          "name": "ReferenceError",
+          "message": "'notDefined' is not defined",
+          "stack": "    at <eval> (helper:missing:1:1)\n"
+        }
+      },
+      {
+        "module_key": "helper:ok",
+        "source": "globalThis.__mdeEvalOk = true;\n",
+        "expected_status": 0
+      }
+    ],
+    "request": {
+      "call_id": "qjs-exc-1",
+      "ability": "exc",
+      "api": "type",
+      "params": {}
+    },
+    "expected_status": 10,
+    "expected_ok": false,
+    "expected_code": 10,
+    "expected_error_detail": {
+      "name": "TypeError",
+      "message": "cannot read property 'prop' of null",
+      "stack": "    at type (ability:exc:4:15)\n"
+    },
+    "post_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"exc\",\"file_type\":\"js\",\"resource_id\":\"exc\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:exc:js:exc:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/exc.js\",\"md5\":\"ebda42efd7947bbfb4963dcd018541cf\",\"size\":10,\"script\":\"__mdeModules[\\\"exc\\\"] = {\\n  type: (params, events) => {\\n    const obj = null;\\n    return obj.prop;\\n  },\\n  custom: (params, events) => {\\n    throw new RangeError(\\\"out of range\\\");\\n  },\\n  plain: (params, events) => {\\n    throw { code: 42, reason: \\\"plain\\\" };\\n  },\\n  asyncThrow: async (params, events) => {\\n    throw new TypeError(\\\"async type\\\");\\n  },\\n  viaError: (params, events) => {\\n    events.error(new Error(\\\"via error\\\"));\\n    return { unreachable: true };\\n  },\\n  viaErrorObj: (params, events) => {\\n    events.error({ code: 404, message: \\\"not found\\\" });\\n    return { unreachable: true };\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"exc\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"type\",\"custom\",\"plain\",\"asyncThrow\",\"viaError\",\"viaErrorObj\"]}}]},{\"delivery_key\":\"broken2\",\"file_type\":\"js\",\"resource_id\":\"broken2\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:broken2:js:broken2:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/broken2.js\",\"md5\":\"cf317e6d7b09f0a125515b13174df526\",\"size\":10,\"script\":\"__mdeModules[\\\"broken2\\\"] = {\\n  run: (params, events) => {\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"broken2\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"run\"]}}]}]}]}",
+    "post_request": {
+      "call_id": "qjs-exc-2",
+      "ability": "broken2",
+      "api": "run",
+      "params": {}
+    },
+    "post_expected_status": 10,
+    "post_expected_ok": false,
+    "post_expected_code": 10,
+    "post_expected_error": {
+      "code": 10,
+      "message": "JS exception",
+      "detail": {
+        "name": "SyntaxError",
+        "message": "unexpected token in expression: ''",
+        "stack": "    at ability:broken2:3:1\n"
+      }
+    },
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-exc-3",
+          "ability": "exc",
+          "api": "custom",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "RangeError",
+          "message": "out of range",
+          "stack": "    at custom (ability:exc:7:25)\n"
+        }
+      },
+      {
+        "request": {
+          "call_id": "qjs-exc-4",
+          "ability": "exc",
+          "api": "plain",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "Throw",
+          "message": {
+            "code": 42,
+            "reason": "plain"
+          },
+          "stack": null
+        }
+      },
+      {
+        "request": {
+          "call_id": "qjs-exc-5",
+          "ability": "exc",
+          "api": "asyncThrow",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "TypeError",
+          "message": "async type",
+          "stack": "    at asyncThrow (ability:exc:13:24)\n"
+        }
+      },
+      {
+        "request": {
+          "call_id": "qjs-exc-6",
+          "ability": "exc",
+          "api": "viaError",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail": {
+          "name": "Error",
+          "message": "via error",
+          "stack": "    at viaError (ability:exc:16:27)\n"
+        }
+      },
+      {
+        "request": {
+          "call_id": "qjs-exc-7",
+          "ability": "exc",
+          "api": "viaErrorObj",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error": {
+          "code": 404,
+          "message": "not found"
+        }
+      }
+    ]
+  },
+  {
+    "name": "qjs_bigint_circular_fallback",
+    "description": "JSON 序列化兜底：BigInt 在任意深度转为十进制字符串，循环引用使整个结果（或单个事件 payload）退化为 null，共享引用正常重复序列化，undefined/函数/Symbol 省略、数组空洞为 null",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"ser\",\"file_type\":\"js\",\"resource_id\":\"ser\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:ser:js:ser:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/ser.js\",\"md5\":\"8ba2f319b8d0f9cc1df854ca92ae1fef\",\"size\":10,\"script\":\"__mdeModules[\\\"ser\\\"] = {\\n  big: (params, events) => ({ n: 9007199254740993n, nested: { list: [1n, 2n] }, sum: BigInt(params.a) * 2n }),\\n  topBig: (params, events) => BigInt(params.n) * 2n,\\n  circular: (params, events) => {\\n    const o = { name: \\\"loop\\\" };\\n    o.self = o;\\n    return o;\\n  },\\n  circularEvent: (params, events) => {\\n    const o = {};\\n    o.me = o;\\n    return { emitted: events.emit(\\\"bad\\\", o), ok: true };\\n  },\\n  shared: (params, events) => {\\n    const s = { id: 1 };\\n    return { a: s, b: s };\\n  },\\n  kinds: (params, events) => ({\\n    u: undefined, f: () => 1, sym: Symbol(\\\"s\\\"), arr: [1, , 3], nan: NaN, inf: Infinity,\\n    n: null, s: \\\"text\\\", b: false, obj: { deep: { big: 7n } },\\n  }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"ser\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"big\",\"topBig\",\"circular\",\"circularEvent\",\"shared\",\"kinds\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-ser-1",
+      "ability": "ser",
+      "api": "big",
+      "params": {
+        "a": 21
+      }
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "n": "9007199254740993",
+      "nested": {
+        "list": [
+          "1",
+          "2"
+        ]
+      },
+      "sum": "42"
+    },
+    "expected_events": [],
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-ser-2",
+          "ability": "ser",
+          "api": "circular",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": null,
+        "expected_events": []
+      },
+      {
+        "request": {
+          "call_id": "qjs-ser-3",
+          "ability": "ser",
+          "api": "circularEvent",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "emitted": true,
+          "ok": true
+        },
+        "expected_events": [
+          {
+            "name": "onEvent",
+            "data": {
+              "event": "bad",
+              "data": {}
+            }
+          }
+        ]
+      },
+      {
+        "request": {
+          "call_id": "qjs-ser-4",
+          "ability": "ser",
+          "api": "shared",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "a": {
+            "id": 1
+          },
+          "b": {
+            "id": 1
+          }
+        },
+        "expected_events": []
+      },
+      {
+        "request": {
+          "call_id": "qjs-ser-5",
+          "ability": "ser",
+          "api": "kinds",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "arr": [
+            1,
+            null,
+            3
+          ],
+          "nan": null,
+          "inf": null,
+          "n": null,
+          "s": "text",
+          "b": false,
+          "obj": {
+            "deep": {
+              "big": "7"
+            }
+          }
+        },
+        "expected_events": []
+      }
+    ],
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"ser\",\"file_type\":\"js\",\"resource_id\":\"ser\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:ser:js:ser:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/ser.js\",\"md5\":\"8ba2f319b8d0f9cc1df854ca92ae1fef\",\"size\":10,\"script\":\"__mdeModules[\\\"ser\\\"] = {\\n  big: (params, events) => ({ n: 9007199254740993n, nested: { list: [1n, 2n] }, sum: BigInt(params.a) * 2n }),\\n  topBig: (params, events) => BigInt(params.n) * 2n,\\n  circular: (params, events) => {\\n    const o = { name: \\\"loop\\\" };\\n    o.self = o;\\n    return o;\\n  },\\n  circularEvent: (params, events) => {\\n    const o = {};\\n    o.me = o;\\n    return { emitted: events.emit(\\\"bad\\\", o), ok: true };\\n  },\\n  shared: (params, events) => {\\n    const s = { id: 1 };\\n    return { a: s, b: s };\\n  },\\n  kinds: (params, events) => ({\\n    u: undefined, f: () => 1, sym: Symbol(\\\"s\\\"), arr: [1, , 3], nan: NaN, inf: Infinity,\\n    n: null, s: \\\"text\\\", b: false, obj: { deep: { big: 7n } },\\n  }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"ser\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"big\",\"topBig\",\"circular\",\"circularEvent\",\"shared\",\"kinds\"]}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-ser-6",
+      "ability": "ser",
+      "api": "topBig",
+      "params": {
+        "n": 21
+      }
+    },
+    "evict_expected_status": 0,
+    "evict_expected_ok": true,
+    "evict_expected_code": 0,
+    "evict_expected_data": "42"
+  },
+  {
+    "name": "qjs_evict_reload_gc",
+    "description": "模块驱逐与热重载：目录版本变化触发 evict_module 并执行 JS_RunGC（旧模块闭包形成的循环引用被回收，WeakRef 被清空），随后按需重新加载；目录中移除能力后返回 NOT_FOUND",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"counter\",\"file_type\":\"js\",\"resource_id\":\"counter\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:counter:js:counter:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/counter.js\",\"md5\":\"35242ca92c1cd43ba004163bd1f792ff\",\"size\":10,\"script\":\"(() => {\\n  const m = { hits: 0 };\\n  __mdeModules[\\\"counter\\\"] = {\\n    hits: (params, events) => { m.hits += 1; return { v: \\\"1.0.0\\\", hits: m.hits }; },\\n    reload: (params, events) => ({ v: \\\"1.0.0\\\" }),\\n  };\\n  __mdeModules.counter.self = m;\\n  globalThis.__mdeOld = new WeakRef(m);\\n})();\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"counter\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"hits\",\"reload\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-evict-1",
+      "ability": "counter",
+      "api": "hits",
+      "params": {}
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "v": "1.0.0",
+      "hits": 1
+    },
+    "expected_events": [],
+    "post_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"counter\",\"file_type\":\"js\",\"resource_id\":\"counter\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:counter:js:counter:1.1.0:ios\",\"version\":\"1.1.0\",\"artifact\":{\"url\":\"https://cdn.mde/counter.js\",\"md5\":\"606373166332709e14b821611886f51f\",\"size\":10,\"script\":\"(() => {\\n  const m = { hits: 0 };\\n  __mdeModules[\\\"counter\\\"] = {\\n    hits: (params, events) => { m.hits += 1; return { v: \\\"1.1.0\\\", hits: m.hits, fresh: true }; },\\n    reload: (params, events) => ({ v: \\\"1.1.0\\\", oldCollected: globalThis.__mdeOld.deref() === undefined }),\\n  };\\n})();\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"counter\",\"semver\":\"1.1.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"hits\",\"reload\"]}}]}]}]}",
+    "post_request": {
+      "call_id": "qjs-evict-2",
+      "ability": "counter",
+      "api": "reload",
+      "params": {}
+    },
+    "post_expected_status": 0,
+    "post_expected_ok": true,
+    "post_expected_code": 0,
+    "post_expected_data": {
+      "v": "1.1.0",
+      "oldCollected": true
+    },
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-evict-3",
+          "ability": "counter",
+          "api": "hits",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "v": "1.1.0",
+          "hits": 1,
+          "fresh": true
+        },
+        "expected_events": []
+      },
+      {
+        "request": {
+          "call_id": "qjs-evict-4",
+          "ability": "counter",
+          "api": "hits",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "v": "1.1.0",
+          "hits": 2,
+          "fresh": true
+        },
+        "expected_events": []
+      }
+    ],
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-evict-5",
+      "ability": "counter",
+      "api": "hits",
+      "params": {}
+    },
+    "evict_expected_status": 5,
+    "evict_expected_ok": false,
+    "evict_expected_code": 5,
+    "evict_expected_error_detail": {
+      "code": 5,
+      "message": "ability or api not declared",
+      "detail": null
+    }
+  },
+  {
+    "name": "qjs_reverse_sync_call",
+    "description": "JS → 宿主反向 syncCall：宿主 envelope 映射为 {ok:true,data} / {ok:false,original_status_code[,error_code,message]} / {ok:false,code:12}，宿主调用参数与计数可校验",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"rev\",\"file_type\":\"js\",\"resource_id\":\"rev\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:rev:js:rev:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/rev.js\",\"md5\":\"74799f41798460b534c71e448a425e66\",\"size\":10,\"script\":\"__mdeModules[\\\"rev\\\"] = {\\n  read: (params, events) => {\\n    const r = __mdeHost.syncCall(\\\"rev\\\", \\\"read\\\", { id: params.id });\\n    if (r.ok) return { value: r.data.value };\\n    if (r.code === 12) {\\n      events.emit(\\\"bridgeError\\\", r);\\n      return { failed: r.code };\\n    }\\n    events.emit(\\\"hostStatus\\\", { code: r.original_status_code, error_code: r.error_code });\\n    return { failed: r.original_status_code };\\n  },\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"rev\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"read\"]}}]}]}]}"
+    ],
+    "mock_host": {
+      "sync_reply": {
+        "status_code": 0,
+        "data": {
+          "value": "v1"
+        }
+      }
+    },
+    "request": {
+      "call_id": "qjs-rsync-1",
+      "ability": "rev",
+      "api": "read",
+      "params": {
+        "id": "i1"
+      }
+    },
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "value": "v1"
+    },
+    "expected_events": [],
+    "expected_host_calls": {
+      "sync": 1,
+      "async": 0,
+      "ability": "rev",
+      "api": "read",
+      "params": {
+        "id": "i1"
+      }
+    },
+    "followups": [
+      {
+        "mock_host": {
+          "sync_reply": {
+            "status_code": 99
+          }
+        },
+        "request": {
+          "call_id": "qjs-rsync-2",
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i2"
+          }
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "failed": 99
+        },
+        "expected_events": [
+          {
+            "name": "onEvent",
+            "data": {
+              "event": "hostStatus",
+              "data": {
+                "code": 99
+              }
+            }
+          }
+        ],
+        "expected_host_calls": {
+          "sync": 2,
+          "async": 0,
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i2"
+          }
+        }
+      },
+      {
+        "mock_host": {
+          "sync_reply": {
+            "status_code": 112,
+            "error_code": 7,
+            "message": "denied"
+          }
+        },
+        "request": {
+          "call_id": "qjs-rsync-3",
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i3"
+          }
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "failed": 112
+        },
+        "expected_events": [
+          {
+            "name": "onEvent",
+            "data": {
+              "event": "hostStatus",
+              "data": {
+                "code": 112,
+                "error_code": 7
+              }
+            }
+          }
+        ],
+        "expected_host_calls": {
+          "sync": 3,
+          "async": 0,
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i3"
+          }
+        }
+      },
+      {
+        "mock_host": {
+          "sync_reply": {
+            "status_code": -1
+          }
+        },
+        "request": {
+          "call_id": "qjs-rsync-4",
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i4"
+          }
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "failed": 12
+        },
+        "expected_events": [
+          {
+            "name": "onEvent",
+            "data": {
+              "event": "bridgeError",
+              "data": {
+                "ok": false,
+                "code": 12,
+                "message": "reverse sync: host returned a negative status_code"
+              }
+            }
+          }
+        ],
+        "expected_host_calls": {
+          "sync": 4,
+          "async": 0,
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i4"
+          }
+        }
+      },
+      {
+        "mock_host": {
+          "sync_reply": {
+            "status_code": 0
+          }
+        },
+        "request": {
+          "call_id": "qjs-rsync-5",
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i5"
+          }
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "failed": 0
+        },
+        "expected_events": [
+          {
+            "name": "onEvent",
+            "data": {
+              "event": "hostStatus",
+              "data": {
+                "code": 0
+              }
+            }
+          }
+        ],
+        "expected_host_calls": {
+          "sync": 5,
+          "async": 0,
+          "ability": "rev",
+          "api": "read",
+          "params": {
+            "id": "i5"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "qjs_reverse_async_callback_release",
+    "description": "JS → 宿主反向 asyncCall：异步调用路径（invoke_mode async）下延迟的宿主回复驱动 events.result 结算；status_code 99 终结释放回调，结算时未决回调以 status_code 8 通知释放，释放后迟到的回复被丢弃",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs"
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"files\",\"file_type\":\"js\",\"resource_id\":\"files\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:files:js:files:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/files.js\",\"md5\":\"3c360334f000c252636d5dd6c4c89978\",\"size\":10,\"script\":\"__mdeModules[\\\"files\\\"] = {\\n  read: (params, events) => {\\n    events.defer();\\n    __mdeHost.asyncCall(\\\"files\\\", \\\"read\\\", { path: params.path }, (reply) => {\\n      if (reply.status_code === 1) { events.emit(\\\"progress\\\", reply.data); return; }\\n      if (reply.status_code === 8) { globalThis.__mdeReleases = (globalThis.__mdeReleases || 0) + 1; return; }\\n      events.result({ done: true, bytes: reply.data.bytes });\\n    });\\n    return { ignored: true };\\n  },\\n  readAndFinish: (params, events) => {\\n    events.defer();\\n    __mdeHost.asyncCall(\\\"files\\\", \\\"read\\\", { path: params.path }, (reply) => {\\n      globalThis.__mdeReleases = (globalThis.__mdeReleases || 0) + 1;\\n    });\\n    events.result({ finished: true });\\n    return { ignored: true };\\n  },\\n  releases: (params, events) => ({ releases: globalThis.__mdeReleases || 0 }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"files\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"read\",\"readAndFinish\",\"releases\"]}}]}]}]}"
+    ],
+    "invoke_mode": "async",
+    "mock_host": {
+      "hold_async": true,
+      "async_replies": []
+    },
+    "request": {
+      "call_id": "qjs-rasync-1",
+      "ability": "files",
+      "api": "read",
+      "params": {
+        "path": "a.bin"
+      }
+    },
+    "held_replies": [
+      {
+        "replies": [
+          {
+            "status_code": 1,
+            "data": {
+              "received": 10
+            }
+          }
+        ],
+        "settle": false
+      },
+      {
+        "replies": [
+          {
+            "status_code": 99,
+            "data": {
+              "bytes": 10
+            }
+          }
+        ],
+        "settle": true
+      }
+    ],
+    "expected_status": 0,
+    "expected_ok": true,
+    "expected_code": 0,
+    "expected_data": {
+      "done": true,
+      "bytes": 10
+    },
+    "expected_events": [
+      {
+        "name": "onEvent",
+        "data": {
+          "event": "progress",
+          "data": {
+            "received": 10
+          }
+        }
+      }
+    ],
+    "expected_host_calls": {
+      "sync": 0,
+      "async": 1,
+      "ability": "files",
+      "api": "read",
+      "params": {
+        "path": "a.bin"
+      }
+    },
+    "expected_live_callbacks": 0,
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-rasync-2",
+          "ability": "files",
+          "api": "readAndFinish",
+          "params": {
+            "path": "b.bin"
+          }
+        },
+        "held_replies": [
+          {
+            "replies": [
+              {
+                "status_code": 1,
+                "data": {
+                  "late": true
+                }
+              }
+            ],
+            "settle": false
+          }
+        ],
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "finished": true
+        },
+        "expected_events": [],
+        "expected_host_calls": {
+          "sync": 0,
+          "async": 2,
+          "ability": "files",
+          "api": "read",
+          "params": {
+            "path": "b.bin"
+          }
+        },
+        "expected_live_callbacks": 0
+      },
+      {
+        "request": {
+          "call_id": "qjs-rasync-3",
+          "ability": "files",
+          "api": "releases",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "releases": 1
+        },
+        "expected_events": [],
+        "expected_host_calls": {
+          "sync": 0,
+          "async": 2,
+          "ability": "files",
+          "api": "read",
+          "params": {
+            "path": "b.bin"
+          }
+        },
+        "expected_live_callbacks": 0
+      }
+    ]
+  },
+  {
+    "name": "qjs_bounded_microtasks",
+    "description": "有界 drain_microtasks：单次调用最多执行 max_microtasks 个微任务，失控的 Promise 链被截断并以 microtask budget exceeded 失败，上下文与模块状态保持可用",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs",
+      "max_microtasks": 16
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"loop\",\"file_type\":\"js\",\"resource_id\":\"loop\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:loop:js:loop:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/loop.js\",\"md5\":\"2d0e6515dfa5063493cc549bf9649511\",\"size\":10,\"script\":\"__mdeModules[\\\"loop\\\"] = {\\n  runaway: (params, events) => new Promise((resolve) => {\\n    let n = 0;\\n    const step = () => {\\n      n += 1;\\n      globalThis.__mdeTicks = n;\\n      if (n >= 1000) resolve({ n });\\n      else Promise.resolve().then(step);\\n    };\\n    Promise.resolve().then(step);\\n  }),\\n  ticks: (params, events) => ({ ticks: globalThis.__mdeTicks || 0 }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"loop\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"runaway\",\"ticks\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-budget-1",
+      "ability": "loop",
+      "api": "runaway",
+      "params": {}
+    },
+    "expected_status": 10,
+    "expected_ok": false,
+    "expected_code": 10,
+    "expected_error": {
+      "code": 10,
+      "message": "microtask budget exceeded",
+      "detail": null
+    },
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-budget-2",
+          "ability": "loop",
+          "api": "ticks",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "ticks": 16
+        },
+        "expected_events": []
+      }
+    ]
+  },
+  {
+    "name": "qjs_limits_no_crash",
+    "description": "内存与栈上限：JS_SetMaxStackSize 触发 InternalError stack overflow，JS_SetMemoryLimit 触发 InternalError out of memory；两者均以 JS 异常结算且进程不崩溃，引擎后续调用照常",
+    "config": {
+      "env": "prod",
+      "app_id": "app.mde",
+      "platform": "ios",
+      "app_version": "10.5.0",
+      "os_version": "17.2",
+      "default_timeout_ms": 500,
+      "runtime": "quickjs",
+      "memory_limit_bytes": 2097152,
+      "max_stack_size_bytes": 262144
+    },
+    "setup_catalogs": [
+      "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"limits\",\"file_type\":\"js\",\"resource_id\":\"limits\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:limits:js:limits:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/limits.js\",\"md5\":\"b06c0ba7812113b607d9a38316cc39e9\",\"size\":10,\"script\":\"__mdeModules[\\\"limits\\\"] = {\\n  recurse: (params, events) => {\\n    const f = (n) => (n <= 0 ? 0 : 1 + f(n - 1));\\n    return { depth: f(1000000) };\\n  },\\n  grow: (params, events) => {\\n    const parts = [];\\n    for (;;) parts.push(\\\"x\\\".repeat(65536));\\n  },\\n  ping: (params, events) => ({ pong: true }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"limits\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"recurse\",\"grow\",\"ping\"]}}]}]}]}"
+    ],
+    "request": {
+      "call_id": "qjs-limits-1",
+      "ability": "limits",
+      "api": "recurse",
+      "params": {}
+    },
+    "expected_status": 10,
+    "expected_ok": false,
+    "expected_code": 10,
+    "expected_error_detail_partial": {
+      "name": "InternalError",
+      "message": "stack overflow"
+    },
+    "expected_error_detail_stack_contains": [
+      "at f (ability:limits:"
+    ],
+    "followups": [
+      {
+        "request": {
+          "call_id": "qjs-limits-2",
+          "ability": "limits",
+          "api": "ping",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "pong": true
+        },
+        "expected_events": []
+      },
+      {
+        "request": {
+          "call_id": "qjs-limits-3",
+          "ability": "limits",
+          "api": "grow",
+          "params": {}
+        },
+        "expected_status": 10,
+        "expected_ok": false,
+        "expected_code": 10,
+        "expected_error_detail_partial": {
+          "name": "InternalError",
+          "message": "out of memory"
+        },
+        "expected_error_detail_stack_contains": [
+          "at grow (ability:limits:"
+        ]
+      },
+      {
+        "request": {
+          "call_id": "qjs-limits-4",
+          "ability": "limits",
+          "api": "ping",
+          "params": {}
+        },
+        "expected_status": 0,
+        "expected_ok": true,
+        "expected_code": 0,
+        "expected_data": {
+          "pong": true
+        },
+        "expected_events": []
+      }
+    ],
+    "evict_catalog": "{\"schema_version\":2,\"scope\":{\"env\":\"prod\",\"app_id\":\"app.mde\",\"platform\":\"ios\"},\"bundle_version\":\"1\",\"pages\":[{\"page_id\":\"p1\",\"biz_id\":\"b1\",\"resources\":[{\"delivery_key\":\"base\",\"file_type\":\"js\",\"resource_id\":\"base\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:base:js:base:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/base.js\",\"md5\":\"3b17246121c0acc9e7eb32f704b42aaf\",\"size\":10,\"script\":\"globalThis.__mdeModules = globalThis.__mdeModules || Object.create(null);\\n\"},\"meta\":{\"role\":\"base\",\"semver\":\"1.0.0\"}}]},{\"delivery_key\":\"limits\",\"file_type\":\"js\",\"resource_id\":\"limits\",\"priority\":1,\"entries\":[{\"entry_key\":\"p1:limits:js:limits:1.0.0:ios\",\"version\":\"1.0.0\",\"artifact\":{\"url\":\"https://cdn.mde/limits.js\",\"md5\":\"b06c0ba7812113b607d9a38316cc39e9\",\"size\":10,\"script\":\"__mdeModules[\\\"limits\\\"] = {\\n  recurse: (params, events) => {\\n    const f = (n) => (n <= 0 ? 0 : 1 + f(n - 1));\\n    return { depth: f(1000000) };\\n  },\\n  grow: (params, events) => {\\n    const parts = [];\\n    for (;;) parts.push(\\\"x\\\".repeat(65536));\\n  },\\n  ping: (params, events) => ({ pong: true }),\\n};\\n\"},\"meta\":{\"role\":\"ability\",\"ability_name\":\"limits\",\"semver\":\"1.0.0\",\"min_base_version\":\"1.0.0\",\"apis\":[\"recurse\",\"grow\",\"ping\"]}}]}]}]}",
+    "evict_request": {
+      "call_id": "qjs-limits-5",
+      "ability": "limits",
+      "api": "ping",
+      "params": {}
+    },
+    "evict_expected_status": 0,
+    "evict_expected_ok": true,
+    "evict_expected_code": 0,
+    "evict_expected_data": {
+      "pong": true
+    }
+  }
+]

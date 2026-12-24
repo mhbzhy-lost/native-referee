@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(.referee/**)",
+      "Edit(.referee/**)",
+      "Write(.referee/**)",
+      "Edit(spec/**)",
+      "Write(spec/**)",
+      "Edit(rules/**)",
+      "Write(rules/**)",
+      "Edit(tests/include/**)",
+      "Write(tests/include/**)"
+    ]
+  }
+}

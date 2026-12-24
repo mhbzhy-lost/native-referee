@@ -1,0 +1,11 @@
+id: no-test-cpp-include
+language: cpp
+severity: error
+message: Tests must not #include .cpp implementation files
+rule:
+  pattern: "#include $PATH"
+constraints:
+  PATH:
+    regex: '\.cpp"'
+files:
+  - "tests/**"

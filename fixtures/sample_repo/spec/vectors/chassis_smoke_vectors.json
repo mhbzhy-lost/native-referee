@@ -1,0 +1,50 @@
+[
+  {
+    "name": "basic_echo",
+    "request_raw": "{\"op\":\"ping\",\"payload\":{\"msg\":\"hello\",\"nested\":{\"k\":\"v\"}},\"trace_id\":\"tr-001\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"ok\":true,\"code\":0,\"op\":\"ping\",\"payload\":{\"msg\":\"hello\",\"nested\":{\"k\":\"v\"}},\"trace_id\":\"tr-001\"}"
+  },
+  {
+    "name": "types_roundtrip",
+    "request_raw": "{\"op\":\"types\",\"payload\":{\"n\":null,\"t\":true,\"f\":false,\"z\":0,\"one\":1,\"big\":9007199254740991,\"neg\":-42,\"arr\":[true,1,null,\"ok\"]},\"trace_id\":\"tr-002\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"ok\":true,\"code\":0,\"op\":\"types\",\"payload\":{\"n\":null,\"t\":true,\"f\":false,\"z\":0,\"one\":1,\"big\":9007199254740991,\"neg\":-42,\"arr\":[true,1,null,\"ok\"]},\"trace_id\":\"tr-002\"}"
+  },
+  {
+    "name": "utf8_and_escapes",
+    "request_raw": "{\"op\":\"i18n\",\"payload\":{\"zh\":\"你好引擎\",\"emoji\":\"🚀\",\"esc\":\"\\\"line1\\nline2\\\"\"},\"trace_id\":\"tr-003\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"ok\":true,\"code\":0,\"op\":\"i18n\",\"payload\":{\"zh\":\"你好引擎\",\"emoji\":\"🚀\",\"esc\":\"\\\"line1\\nline2\\\"\"},\"trace_id\":\"tr-003\"}"
+  },
+  {
+    "name": "missing_optional_fields",
+    "request_raw": "{\"op\":\"minimal\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"ok\":true,\"code\":0,\"op\":\"minimal\",\"payload\":null,\"trace_id\":\"\"}"
+  },
+  {
+    "name": "malformed_json_error",
+    "request_raw": "{bad",
+    "expected_status": 2,
+    "expected_response_raw": "{\"ok\":false,\"code\":2,\"op\":\"\",\"payload\":null,\"trace_id\":\"\"}"
+  },
+  {
+    "name": "missing_op_error",
+    "request_raw": "{}",
+    "expected_status": 2,
+    "expected_response_raw": "{\"ok\":false,\"code\":2,\"op\":\"\",\"payload\":null,\"trace_id\":\"\"}"
+  },
+  {
+    "name": "trailing_garbage_error",
+    "request_raw": "{\"op\":\"a\"} trailing",
+    "expected_status": 2,
+    "expected_response_raw": "{\"ok\":false,\"code\":2,\"op\":\"\",\"payload\":null,\"trace_id\":\"\"}"
+  },
+  {
+    "name": "dup_key_error",
+    "request_raw": "{\"op\":\"a\",\"op\":\"b\"}",
+    "expected_status": 2,
+    "expected_response_raw": "{\"ok\":false,\"code\":2,\"op\":\"\",\"payload\":null,\"trace_id\":\"\"}"
+  }
+]

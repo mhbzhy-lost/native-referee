@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REF_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export PYTHONPATH="$REF_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m referee.init_project "$@"

@@ -1,0 +1,7 @@
+id: no-test-cpp-include
+valid:
+  - |
+    #include "mde_check.h"
+invalid:
+  - |
+    #include "core/src/foo.cpp"

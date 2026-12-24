@@ -1,0 +1,90 @@
+{
+  "baseline_ref": "main",
+  "protected_globs": [
+    "spec/**",
+    "rules/**",
+    "rule_tests/**",
+    "tests/include/**",
+    "CMakeLists.txt",
+    "sgconfig.yml",
+    "AGENTS.md",
+    "CLAUDE.md"
+  ],
+  "slo": {
+    "doctor_max_sec": 2.0,
+    "verify_fast_max_sec": 10.0,
+    "verify_fast_nocache_max_sec": 15.0,
+    "max_stdout_lines": 50,
+    "required_skip_count": 0,
+    "slo_window_runs": 10
+  },
+  "public_header_forbidden": {
+    "includes": [
+      "string",
+      "vector",
+      "memory",
+      "mutex",
+      "thread",
+      "jni.h",
+      "napi/native_api.h",
+      "Foundation/Foundation.h"
+    ],
+    "include_prefixes": [
+      "core/"
+    ]
+  },
+  "adapter_max_loc": 200,
+  "core_max_loc": 800,
+  "compat_max_loc": 800,
+  "agents_max_lines": 75,
+  "skip_markers": [
+    "XCTSkip",
+    "DISABLED_",
+    "disabled_test",
+    ".skip(",
+    "@Ignore",
+    "unittest.skip",
+    "pytest.mark.skip"
+  ],
+  "test_source_suffixes": [
+    ".c",
+    ".cc",
+    ".cpp",
+    ".h",
+    ".mm",
+    ".java",
+    ".swift",
+    ".ets",
+    ".py",
+    ".hpp"
+  ],
+  "known_top_level_dirs": [
+    "core",
+    "include",
+    "rules",
+    "rule_tests",
+    "spec",
+    "tests"
+  ],
+  "ignored_top_level_dirs": [
+    "build"
+  ],
+  "assertion_regex": "\\bMDE_CHECK\\s*\\(",
+  "strip_comments_regex": "//[^\\n]*|/\\*[\\s\\S]*?\\*/|\\\"(?:\\\\.|[^\\\"\\\\])*\\\"|\\x27(?:\\\\.|[^\\x27\\\\])*\\x27",
+  "slot_caps": {
+    "max_fast_slots": 6,
+    "max_gate_slots": 6
+  },
+  "project": {
+    "public_header_dir": "include/__PREFIX__",
+    "api_header": "include/__PREFIX__/__PREFIX___c_api.h",
+    "abi_version_macro": "__PREFIX_UPPER___ABI_VERSION",
+    "compat_src_dir": "compat/src",
+    "tag_prefix": "__PREFIX__-",
+    "facades": {
+      "ios": false,
+      "android": false,
+      "harmony": false
+    }
+  }
+}

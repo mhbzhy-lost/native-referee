@@ -1,0 +1,11 @@
+{
+  "id": "canary-001-chassis-echo",
+  "description": "Seed canary task verifying pure-C ABI envelope echo across golden smoke vectors",
+  "f2p_command": "../../bin/verify-fast --filter core_chassis_test",
+  "p2p_command": "../../bin/verify-fast",
+  "protected_paths": [
+    "spec/**",
+    "harness/**",
+    "evals/**"
+  ]
+}

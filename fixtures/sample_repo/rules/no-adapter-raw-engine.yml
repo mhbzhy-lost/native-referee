@@ -1,0 +1,23 @@
+id: no-adapter-raw-engine
+language: cpp
+severity: error
+message: Raw mde_engine_t pointer or non-handle engine call in adapter/platform layer
+note: >-
+  Adapters and platform facades must use core-managed uint64_t handles (mde_engine_handle_*)
+  instead of raw mde_engine_t* pointers or mde_engine_handle_get.
+files:
+  - adapters/**
+  - platforms/**
+rule:
+  any:
+    - kind: identifier
+      regex: "^mde_engine_handle_get$"
+    - kind: type_identifier
+      regex: "^mde_engine_handle_get$"
+    - all:
+        - any:
+            - kind: identifier
+            - kind: type_identifier
+        - regex: "^mde_engine_"
+        - not:
+            regex: "^mde_engine_handle_"

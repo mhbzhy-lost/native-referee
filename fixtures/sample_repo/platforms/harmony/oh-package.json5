@@ -1,0 +1,12 @@
+{
+  "name": "@mde/dynamic-engine",
+  "version": "0.1.0",
+  "description": "Cross-platform dynamic engine for HarmonyOS (native libmdenative.so + ArkTS facade)",
+  "main": "Index.ets",
+  "types": "types/libmdenative/Index.d.ts",
+  "keywords": ["mde", "dynamic-engine"],
+  "license": "UNLICENSED",
+  "dependencies": {},
+  "devDependencies": {},
+  "packageType": "InterfaceHar"
+}

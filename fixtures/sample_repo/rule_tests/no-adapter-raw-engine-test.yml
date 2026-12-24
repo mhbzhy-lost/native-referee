@@ -1,0 +1,32 @@
+id: no-adapter-raw-engine
+valid:
+  - |
+    uint64_t mde_ios_engine_open(NSDictionary* config) {
+        // mde_engine_t is never touched here: the adapter only holds a uint64_t handle.
+        const char* note = "mde_engine_t* stays inside core/src/engine_c_api.cpp";
+        (void)note;
+        return mde_engine_handle_create_dict(config);
+    }
+    int32_t mde_ios_engine_call(uint64_t handle, const char* request) {
+        return mde_engine_handle_invoke_sync(handle, request, 100, nullptr);
+    }
+invalid:
+  - |
+    mde_engine_t* engine = mde_engine_handle_get(handle);
+  - |
+    int32_t invoke(mde_engine_t* engine, const char* request) {
+        return mde_engine_invoke_sync(engine, request, 1, 0, &status, nullptr);
+    }
+  - |
+    mde_engine_t* engine = static_cast<mde_engine_t*>(ptr);
+    mde_engine_destroy(engine);
+  - |
+    auto e = ::mde_engine_create_json(cfg, len);
+    ::mde_engine_invoke_sync(e, req, 1, 0, nullptr);
+    ::mde_engine_destroy(e);
+  - |
+    (mde_engine_destroy)(ptr);
+  - |
+    auto fn = &mde_engine_destroy;
+  - |
+    void* raw = ::mde_engine_handle_get(handle);

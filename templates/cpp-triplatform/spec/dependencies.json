@@ -1,0 +1,15 @@
+{
+  "cxx_standard": "c++20",
+  "python_min": "3.11",
+  "abi_version": 1,
+  "platforms": [
+    "ios",
+    "android",
+    "harmony"
+  ],
+  "oss_tools": {
+    "cmake": "3.20",
+    "ninja": "1.10",
+    "ccache": "4.0"
+  }
+}

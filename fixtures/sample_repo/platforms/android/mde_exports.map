@@ -1,0 +1,7 @@
+{
+  global:
+    Java_mde_NativeEngine_*;
+    mde_*;
+  local:
+    *;
+};
