@@ -51,7 +51,7 @@ BUILD_DIRNAME = "facades"
 STAMP_NAME = "stamp.json"
 STAMP_SCHEMA = 1
 LOCK_NAME = ".mde_slot04.lock"
-ASAN_OPTIONS = "detect_leaks=0:abort_on_error=0:halt_on_error=1"
+ASAN_OPTIONS = "detect_leaks=0:abort_on_error=0:halt_on_error=1:use_sigaltstack=0"
 SELFTEST_CMD = "python3 -m unittest referee.selftest.test_slot_host_facades"
 
 HARMONY_TARGET, ANDROID_TARGET, IOS_TARGET = "facade_harmony_napi_parity", "facade_android_jni_parity", "facade_ios_swift_e2e"

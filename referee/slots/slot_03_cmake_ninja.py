@@ -40,7 +40,7 @@ GENERATOR = "Ninja"
 BUILD_DIRNAME = "cmake"
 LOCK_NAME = ".mde_slot03.lock"
 CORE_OBJECT_TARGET = "mde_core"
-ASAN_OPTIONS = "detect_leaks=0:abort_on_error=0:halt_on_error=1"
+ASAN_OPTIONS = "detect_leaks=0:abort_on_error=0:halt_on_error=1:use_sigaltstack=0"
 DEPS_FILE = "spec/dependencies.json"
 VECTORS_DIR = "spec/vectors"
 DEFAULT_FLOORS: dict[str, tuple[int, int]] = {CMAKE: (3, 20), NINJA: (1, 10), CCACHE: (4, 0)}
