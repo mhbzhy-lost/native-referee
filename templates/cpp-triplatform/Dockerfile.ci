@@ -1,0 +1,41 @@
+FROM ubuntu:24.04
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG AST_GREP_VERSION=0.51.4
+ARG AST_GREP_ARCH=x86_64-unknown-linux-gnu
+# Set AST_GREP_SHA256 when pinning an official release digest in CI mirror builds.
+ARG AST_GREP_SHA256=""
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    curl \
+    unzip \
+    git \
+    clang-18 \
+    libclang-rt-18-dev \
+    lld-18 \
+    llvm-18 \
+    cmake \
+    ninja-build \
+    ccache \
+    python3 \
+    openjdk-17-jdk-headless \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /usr/bin/clang-18 /usr/local/bin/clang \
+    && ln -sf /usr/bin/clang++-18 /usr/local/bin/clang++
+
+# Install pinned ast-grep release (with optional SHA-256 verification).
+RUN curl -fsSL -o /tmp/ast-grep.zip \
+    "https://github.com/ast-grep/ast-grep/releases/download/${AST_GREP_VERSION}/app-${AST_GREP_ARCH}.zip" \
+    && if [ -n "${AST_GREP_SHA256}" ]; then echo "${AST_GREP_SHA256}  /tmp/ast-grep.zip" | sha256sum -c -; fi \
+    && unzip -o /tmp/ast-grep.zip -d /usr/local/bin \
+    && rm -f /tmp/ast-grep.zip \
+    && chmod +x /usr/local/bin/ast-grep \
+    && ast-grep --version
+
+ENV ASAN_OPTIONS=detect_leaks=0:abort_on_error=0:halt_on_error=1:use_sigaltstack=0 \
+    CC=clang \
+    CXX=clang++ \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /workspace

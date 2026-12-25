@@ -45,6 +45,20 @@ class InitProjectTests(unittest.TestCase):
             self.assertEqual(gate.returncode, 0, gate.stdout + gate.stderr)
             self.assertIn("skipped=0", gate.stdout)
 
+            sg = subprocess.run(
+                ["ast-grep", "test", "--config", "sgconfig.yml", "--skip-snapshot-tests"],
+                cwd=target, capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(sg.returncode, 0, sg.stdout + sg.stderr)
+
+            canary = subprocess.run(
+                [str(REF_ROOT / "bin" / "calibrate"), "--repo-root", str(target), "canary"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(canary.returncode, 0, canary.stdout + canary.stderr)
+            self.assertIn("PASS", canary.stdout)
+            self.assertIn("skipped=0", canary.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

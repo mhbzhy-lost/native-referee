@@ -1,0 +1,15 @@
+id: no-jni-modified-utf8
+language: cpp
+severity: error
+message: JNI Modified UTF-8 API used in Android adapter
+note: >-
+  NewStringUTF/GetStringUTFChars use JNI Modified UTF-8 (NUL as C0 80, supplementary code points as
+  3-byte surrogate pairs); transcode explicitly via utf16_to_utf8/utf8_to_utf16 instead.
+rule:
+  any:
+    - kind: field_identifier
+      regex: "^(NewStringUTF|GetStringUTFChars)$"
+    - kind: identifier
+      regex: "^(NewStringUTF|GetStringUTFChars)$"
+files:
+  - adapters/android/**

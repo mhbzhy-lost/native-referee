@@ -1,0 +1,38 @@
+# CODEOWNERS — Protected Truth, Referee & CI Gate Contract Paths
+# Every edit to these paths requires explicit human review by a listed owner.
+CODEOWNERS @<codeowner>
+
+# Truth & specification
+spec/** @<codeowner>
+rules/** @<codeowner>
+rule_tests/** @<codeowner>
+tests/include/** @<codeowner>
+tests/shims/** @<codeowner>
+evals/** @<codeowner>
+
+# Build & static analysis contracts
+CMakeLists.txt @<codeowner>
+sgconfig.yml @<codeowner>
+
+# Agent maps & skills
+AGENTS.md @<codeowner>
+CLAUDE.md @<codeowner>
+GEMINI.md @<codeowner>
+QWEN.md @<codeowner>
+.agents/** @<codeowner>
+.claude/** @<codeowner>
+.pi/** @<codeowner>
+.qwen/** @<codeowner>
+opencode.json @<codeowner>
+.cursorignore @<codeowner>
+
+# Referee submodule, shims & CI gate
+.referee @<codeowner>
+.gitmodules @<codeowner>
+Dockerfile.ci @<codeowner>
+scripts/referee-exec.sh @<codeowner>
+scripts/protected-zone-guard.py @<codeowner>
+doctor @<codeowner>
+verify-fast @<codeowner>
+verify-gate @<codeowner>
+calibrate @<codeowner>

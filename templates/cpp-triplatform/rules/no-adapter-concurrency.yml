@@ -1,0 +1,17 @@
+id: no-adapter-concurrency
+language: cpp
+severity: error
+message: Forbidden concurrency primitive in stateless adapter
+note: >-
+  Adapters stay thin and stateless: no std::mutex/std::thread and no <mutex>/<thread> includes;
+  move the logic into core/src/*.cpp (auto-linked) and call it via __PREFIX__/__PREFIX___c_api.h.
+rule:
+  any:
+    - pattern: std::mutex
+    - pattern: std::thread
+    - pattern: "#include <mutex>"
+    - pattern: "#include <thread>"
+    - pattern: "#import <mutex>"
+    - pattern: "#import <thread>"
+files:
+  - adapters/**

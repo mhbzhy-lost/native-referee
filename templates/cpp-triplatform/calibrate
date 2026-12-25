@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+SHIM_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+exec "$SHIM_DIR/scripts/referee-exec.sh" calibrate "$@"

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "abi_version_positive",
+    "request_raw": "{\"op\":\"abi_version\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"positive\":true}"
+  },
+  {
+    "name": "abi_version_matches_macro",
+    "request_raw": "{\"op\":\"abi_version_eq_macro\"}",
+    "expected_status": 0,
+    "expected_response_raw": "{\"version\":1}"
+  }
+]

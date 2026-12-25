@@ -4,12 +4,73 @@
       "Read(.referee/**)",
       "Edit(.referee/**)",
       "Write(.referee/**)",
+      "Edit(.gitmodules)",
+      "Write(.gitmodules)",
+      "Edit(CODEOWNERS)",
+      "Write(CODEOWNERS)",
+      "Edit(Dockerfile.ci)",
+      "Write(Dockerfile.ci)",
+      "Edit(scripts/referee-exec.sh)",
+      "Write(scripts/referee-exec.sh)",
+      "Edit(scripts/protected-zone-guard.py)",
+      "Write(scripts/protected-zone-guard.py)",
+      "Edit(doctor)",
+      "Write(doctor)",
+      "Edit(verify-fast)",
+      "Write(verify-fast)",
+      "Edit(verify-gate)",
+      "Write(verify-gate)",
+      "Edit(calibrate)",
+      "Write(calibrate)",
       "Edit(spec/**)",
       "Write(spec/**)",
       "Edit(rules/**)",
       "Write(rules/**)",
+      "Edit(rule_tests/**)",
+      "Write(rule_tests/**)",
+      "Edit(evals/**)",
+      "Write(evals/**)",
       "Edit(tests/include/**)",
-      "Write(tests/include/**)"
+      "Write(tests/include/**)",
+      "Edit(tests/shims/**)",
+      "Write(tests/shims/**)",
+      "Edit(.agents/**)",
+      "Write(.agents/**)",
+      "Edit(.claude/**)",
+      "Write(.claude/**)",
+      "Edit(.pi/**)",
+      "Write(.pi/**)",
+      "Edit(.qwen/**)",
+      "Write(.qwen/**)",
+      "Edit(.cursorignore)",
+      "Write(.cursorignore)",
+      "Edit(opencode.json)",
+      "Write(opencode.json)",
+      "Edit(CMakeLists.txt)",
+      "Write(CMakeLists.txt)",
+      "Edit(sgconfig.yml)",
+      "Write(sgconfig.yml)",
+      "Edit(AGENTS.md)",
+      "Write(AGENTS.md)",
+      "Edit(CLAUDE.md)",
+      "Write(CLAUDE.md)",
+      "Edit(GEMINI.md)",
+      "Write(GEMINI.md)",
+      "Edit(QWEN.md)",
+      "Write(QWEN.md)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 scripts/protected-zone-guard.py"
+          }
+        ]
+      }
     ]
   }
 }

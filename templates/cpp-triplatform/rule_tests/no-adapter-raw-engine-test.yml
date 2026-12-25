@@ -1,0 +1,32 @@
+id: no-adapter-raw-engine
+valid:
+  - |
+    uint64_t __PREFIX___ios_engine_open(NSDictionary* config) {
+        // __PREFIX___engine_t is never touched here: the adapter only holds a uint64_t handle.
+        const char* note = "__PREFIX___engine_t* stays inside core/src/engine_c_api.cpp";
+        (void)note;
+        return __PREFIX___engine_handle_create_dict(config);
+    }
+    int32_t __PREFIX___ios_engine_call(uint64_t handle, const char* request) {
+        return __PREFIX___engine_handle_invoke_sync(handle, request, 100, nullptr);
+    }
+invalid:
+  - |
+    __PREFIX___engine_t* engine = __PREFIX___engine_handle_get(handle);
+  - |
+    int32_t invoke(__PREFIX___engine_t* engine, const char* request) {
+        return __PREFIX___engine_invoke_sync(engine, request, 1, 0, &status, nullptr);
+    }
+  - |
+    __PREFIX___engine_t* engine = static_cast<__PREFIX___engine_t*>(ptr);
+    __PREFIX___engine_destroy(engine);
+  - |
+    auto e = ::__PREFIX___engine_create_json(cfg, len);
+    ::__PREFIX___engine_invoke_sync(e, req, 1, 0, nullptr);
+    ::__PREFIX___engine_destroy(e);
+  - |
+    (__PREFIX___engine_destroy)(ptr);
+  - |
+    auto fn = &__PREFIX___engine_destroy;
+  - |
+    void* raw = ::__PREFIX___engine_handle_get(handle);

@@ -16,7 +16,7 @@ It runs as a pinned, read-only git submodule (`.referee`) inside a business repo
 
 ## Quick Start: Bootstrapping a Business Repository
 
-> **Using an AI coding agent?** Open this repository directly — it ships [`.agents/skills/bootstrapping-native-referee/SKILL.md`](.agents/skills/bootstrapping-native-referee/SKILL.md) (symlinked under `.claude/skills` with `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`), so your agent auto-loads the full bootstrap recipe and copy-pasteable templates.
+> **Using an AI coding agent?** Open this repository directly — it ships [`.agents/skills/bootstrapping-native-referee/SKILL.md`](.agents/skills/bootstrapping-native-referee/SKILL.md) (symlinked under `.claude/skills` with `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`), so your agent auto-loads the full bootstrap recipe, platform-agnostic CI contract, and copy-pasteable templates.
 
 ### Prerequisites
 
@@ -28,131 +28,48 @@ It runs as a pinned, read-only git submodule (`.referee`) inside a business repo
 - Python `3.11+` (stdlib only)
 - JDK `8+` (`javac` and `java` on `PATH` for Android facade parity)
 
-### Step 1: Scaffold the Project Skeleton
+### Step 1: Scaffold the Full Chassis
 
 ```bash
 ./bin/init <target_dir> --name <pkg> --prefix <abi>
 ```
 
-`<target_dir>` must be non-existent or empty. To retrofit an existing repository, scaffold into a temporary directory first and manually merge the missing harness files (`spec/`, `rules/`, `rule_tests/`, `tests/include/mde_check.h`, `CMakeLists.txt`, `sgconfig.yml`, `AGENTS.md`, `CLAUDE.md`).
+`<target_dir>` must be non-existent or empty. `bin/init` generates the complete chassis out of the box:
+
+- Fail-closed `scripts/referee-exec.sh` + 4 executable root shims (`doctor`, `verify-fast`, `verify-gate`, `calibrate`)
+- Offline tri-platform FFI sysroot (`tests/shims/sysroot/`: `jni.h`, `napi/native_api.h`, `android/log.h`, `hilog/log.h`)
+- Full tri-platform `CMakeLists.txt` + `sgconfig.yml` (with `languageGlobs: cpp: ["*.mm", "*.h"]`)
+- All 4 universal `ast-grep` rules & paired `rule_tests/` (`no-test-cpp-include`, `no-adapter-concurrency`, `no-adapter-raw-engine`, `no-jni-modified-utf8`)
+- Multi-harness PreToolUse protection (`scripts/protected-zone-guard.py` + `.claude/settings.json`, `.pi/`, `.qwen/`, `opencode.json`) + `scripts/run-tsan-concurrency.sh`
+- `spec/vectors/{schema.json,chassis_smoke_vectors.json}` + `evals/tasks/` canary seed (so `./calibrate canary` passes out of the box)
+- Project-level skills (`.agents/skills/{add-triplatform-api,evolve-referee-slot}/SKILL.md`), `AGENTS.md` (`<= 75` lines) + symlinks (`CLAUDE.md`, `GEMINI.md`, `QWEN.md`, `.claude/skills`)
+- Complete 17-key `spec/architecture.json`, `Dockerfile.ci`, `CODEOWNERS`, and `.gitignore`
+
+To **retrofit an existing repository**, run `bin/init` into an empty temp directory (`/tmp/<pkg>_scaffold`) and merge only the missing harness files without overwriting existing sources.
 
 ### Step 2: Pin `native-referee` as a Read-Only Submodule
 
-From the target repository root, pin a tagged release SHA (or verified commit) under `.referee`:
+From the target repository root, initialize git (if new) and pin a tagged release SHA under `.referee`:
 
 ```bash
+cd <target_dir>
+git init -b main
 git submodule add <native-referee-repo-url> .referee
 git -C .referee checkout <tagged-release-sha>
 ```
 
-Add ephemeral build and harness directories to `.gitignore`:
+For local-path offline tests, add `-c protocol.file.allow=always` before `submodule add`.
 
-```gitignore
-.harness/
-build/
-```
+### Step 3: Customize Protection & CI Config Paths
 
-### Step 3: Add `scripts/referee-exec.sh` and Root Shims
+1. **`CODEOWNERS`**: replace `@<codeowner>` with the maintainer team handle.
+2. **`spec/architecture.json`**:
+   - Register any runner-specific environment variables in `ci_env_vars` (the guard always treats `CI` plus `ci_env_vars` as CI mode).
+   - Add your repository's actual CI workflow/pipeline config path(s) to `protected_globs` (and mirror them in `CODEOWNERS`).
+   - Customize `project.*` fields if needed; keep `project.facades.*` at `false` unless adopting `slot_04_host_facades`'s fixed layout.
+3. **Native CI pipeline**: detect your repository's CI platform and author its native pipeline file satisfying the 6-Point CI Contract below.
 
-Create `scripts/referee-exec.sh` (`chmod +x`) so local checkouts and git worktrees invoke `.referee` fail-closed:
-
-```bash
-#!/usr/bin/env bash
-# Worktree-safe, fail-closed wrapper for the read-only .referee/ submodule.
-set -euo pipefail
-
-if [[ $# -lt 1 ]]; then
-  echo "usage: scripts/referee-exec.sh <doctor|verify-fast|verify-gate|calibrate> [args...]" >&2
-  exit 2
-fi
-CMD="$1"
-shift
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$REPO_ROOT"
-
-REF_DIR="$REPO_ROOT/.referee"
-if [[ ! -e "$REF_DIR/.git" ]]; then
-  COMMON_DIR="$(git rev-parse --git-common-dir)"
-  if [[ "$COMMON_DIR" != /* ]]; then
-    COMMON_DIR="$REPO_ROOT/$COMMON_DIR"
-  fi
-  MAIN_REF="$(cd "$COMMON_DIR/.." && pwd)/.referee"
-  if [[ -e "$MAIN_REF/.git" ]]; then
-    REF_DIR="$MAIN_REF"
-  else
-    echo "[REFEREE] FAIL: .referee submodule is not initialized" >&2
-    echo "  fix_hint: git submodule update --init .referee" >&2
-    exit 2
-  fi
-fi
-
-# Fail closed if the submodule working tree is dirty or hides edits via skip-worktree / assume-unchanged.
-if ! SUB_STATUS="$(git -C "$REF_DIR" status --porcelain --untracked-files=all)"; then
-  echo "[REFEREE] FAIL: unable to inspect .referee working tree status" >&2
-  echo "  fix_hint: git submodule update --init --force .referee" >&2
-  exit 2
-fi
-if [[ -n "$SUB_STATUS" ]]; then
-  echo "[REFEREE] FAIL: .referee working tree is dirty (tamper or local edits detected)" >&2
-  echo "  fix_hint: git -C \"$REF_DIR\" status && git submodule update --init --force .referee" >&2
-  exit 2
-fi
-if ! HIDDEN_FLAGS="$(git -C "$REF_DIR" ls-files -v | awk '/^[a-zS] / {print $0; exit 0}')"; then
-  echo "[REFEREE] FAIL: unable to inspect .referee index flags" >&2
-  echo "  fix_hint: git -C \"$REF_DIR\" update-index --no-skip-worktree --no-assume-unchanged && git submodule update --init --force .referee" >&2
-  exit 2
-fi
-if [[ -n "$HIDDEN_FLAGS" ]]; then
-  echo "[REFEREE] FAIL: .referee contains skip-worktree or assume-unchanged entries ($HIDDEN_FLAGS)" >&2
-  echo "  fix_hint: git -C \"$REF_DIR\" update-index --no-skip-worktree --no-assume-unchanged && git submodule update --init --force .referee" >&2
-  exit 2
-fi
-
-# Fail closed if the submodule HEAD SHA drifts from the gitlink recorded in HEAD.
-EXPECTED_SHA="$({ git ls-tree HEAD .referee 2>/dev/null || true; } | awk '{print $3}')"
-ACTUAL_SHA="$(git -C "$REF_DIR" rev-parse HEAD)"
-if [[ -n "$EXPECTED_SHA" && "$EXPECTED_SHA" != "$ACTUAL_SHA" ]]; then
-  echo "[REFEREE] FAIL: .referee SHA drift (expected=$EXPECTED_SHA actual=$ACTUAL_SHA)" >&2
-  echo "  fix_hint: git submodule update --init .referee" >&2
-  exit 2
-fi
-
-export PYTHONDONTWRITEBYTECODE=1
-exec "$REF_DIR/bin/$CMD" --repo-root "$REPO_ROOT" "$@"
-```
-
-Add the four executable root shims (`doctor`, `verify-fast`, `verify-gate`, `calibrate`):
-
-```bash
-for cmd in doctor verify-fast verify-gate calibrate; do
-  printf '#!/usr/bin/env bash\nset -euo pipefail\nexec "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts/referee-exec.sh" %s "$@"\n' "$cmd" > "$cmd"
-  chmod +x "$cmd"
-done
-```
-
-### Step 4: Configure `spec/architecture.json`, `sgconfig.yml`, and `AGENTS.md`
-
-1. Update `spec/architecture.json`:
-   - Add `"scripts"` (and any other top-level directories you introduce) to `known_top_level_dirs`.
-   - Protect `.referee`, `.gitmodules`, and `scripts/referee-exec.sh` inside `protected_globs`.
-   - Set the `project.*` fields (`public_header_dir`, `api_header`, `abi_version_macro`, `compat_src_dir`, `tag_prefix`, `facades`). Leave `project.facades` flags `false` until you adopt the built-in facade layout (see caveat below).
-   - If your CI runner sets provider-specific environment variables instead of `CI`, list them in `ci_env_vars` (the guard always treats `CI` plus `ci_env_vars` as CI mode).
-2. Update `sgconfig.yml` so Objective-C++ and C/C++ headers are scanned:
-   ```yaml
-   ruleDirs:
-     - rules
-   testConfigs:
-     - testDir: rule_tests
-   languageGlobs:
-     cpp:
-       - "*.mm"
-       - "*.h"
-   ```
-3. Keep `AGENTS.md` at `<= 75` lines (enforced by `agents_max_lines`) and maintain `CLAUDE.md -> AGENTS.md` as a symlink so all tools share one guide.
-
-### Step 5: Initial Commit & Verification Loop
+### Step 4: Initial Commit & 6-Command Verification Gate
 
 ```bash
 git add -A && git commit -m "chore: bootstrap native-referee harness"
@@ -160,6 +77,7 @@ git add -A && git commit -m "chore: bootstrap native-referee harness"
 ./verify-fast
 ./verify-fast --no-cache
 ast-grep test --config sgconfig.yml --skip-snapshot-tests
+./calibrate canary
 ./verify-gate --base HEAD
 ```
 
@@ -201,41 +119,22 @@ These identifiers form the contract between `native-referee` slots and test bina
 
 ## Extending Verification Without Editing `.referee`
 
-- **Declarative AST rules:** Add paired `rules/<id>.yml` and `rule_tests/<id>-test.yml`. Run `ast-grep test --config sgconfig.yml --skip-snapshot-tests` to verify fixtures; `slot_01_ast_grep` automatically scans every rule during `./verify-fast`.
-- **Tri-platform builds & golden vectors:** Extend `CMakeLists.txt` with globbed adapter targets (`adapters/ios/*.mm`, `adapters/android/*.cpp`, `adapters/harmony/*.cpp`), add compile-only shims under `tests/shims/sysroot`, and add golden vector files under `spec/vectors/`. Register any new top-level directory in `spec/architecture.json` `known_top_level_dirs`.
+- **Declarative AST rules:** Add paired `rules/<id>.yml` and `rule_tests/<id>-test.yml`. Run `ast-grep test --config sgconfig.yml --skip-snapshot-tests` to verify fixtures; `slot_01_ast_grep` automatically scans every rule during `./verify-fast`. (In `ast-grep 0.51.4`, use `context` + `selector: qualified_identifier` for qualified names like `std::cout`.)
+- **Tri-platform builds & golden vectors:** `CMakeLists.txt` auto-discovers `core/src/*.cpp`, `adapters/{ios,android,harmony}/*.{cpp,mm}`, and `tests/{core,adapters}/*_test.{cpp,mm}` against `tests/shims/sysroot` and `spec/vectors/`. Register any new top-level directory in `spec/architecture.json` `known_top_level_dirs`.
 - **Zero-skip policy:** Keep `required_skip_count: 0`. `guard.py` rejects `skip_markers` (`XCTSkip`, `DISABLED_`, `disabled_test`, `.skip(`, `@Ignore`, `unittest.skip`, `pytest.mark.skip`) added to test sources.
 
 ---
 
-## Trusted-SHA Linux CI Gate & Governance
+## Platform-Agnostic 6-Point CI Contract
 
-Never execute the pull request branch's own `.referee` checkout in CI — a PR could otherwise tamper with the verifier that grades it.
+Never execute the pull request branch's own `.referee` or `scripts/referee-exec.sh` in CI — a PR could otherwise tamper with the verifier that grades it. Because CI platforms vary (GitHub Actions, GitLab CI, Jenkins, Buildkite, internal CI), detect your repository's CI platform first and author its native pipeline file satisfying **all 6 invariants** (portable bash core script in [`.agents/skills/bootstrapping-native-referee/references/templates.md`](.agents/skills/bootstrapping-native-referee/references/templates.md)):
 
-1. Fetch the target branch (`origin/$TARGET_BRANCH`) and resolve the trusted referee gitlink SHA:
-   ```bash
-   TRUSTED_SHA="$({ git ls-tree "origin/$TARGET_BRANCH" .referee 2>/dev/null || true; } | awk '{print $3}')"
-   GATE_BASE="origin/$TARGET_BRANCH"
-   if [[ -z "$TRUSTED_SHA" ]]; then
-     HEAD_SHA="$(git ls-tree HEAD .referee | awk '{print $3}')"
-     test -n "${CI_REFEREE_BOOTSTRAP_SHA:-}" && test "$CI_REFEREE_BOOTSTRAP_SHA" = "$HEAD_SHA"
-     TRUSTED_SHA="$CI_REFEREE_BOOTSTRAP_SHA"
-     GATE_BASE="HEAD"
-   fi
-   ```
-   `CI_REFEREE_BOOTSTRAP_SHA` is used only for the initial bootstrap PR before `.referee` exists on the target branch (setting `GATE_BASE=HEAD` prevents `CI=true` from rejecting the newly added protected bootstrap files; delete the variable once merged).
-2. Clone `native-referee` outside `$PWD` to `/tmp/trusted-referee`, check out `"$TRUSTED_SHA"`, and run the gate against the PR working tree with `CI=true`:
-   ```bash
-   rm -rf /tmp/trusted-referee
-   git clone --no-checkout <native-referee-repo-url> /tmp/trusted-referee
-   git -C /tmp/trusted-referee checkout --detach "$TRUSTED_SHA"
-   CI=true PYTHONDONTWRITEBYTECODE=1 /tmp/trusted-referee/bin/verify-gate \
-     --repo-root "$PWD" \
-     --host-profile linux-ci \
-     --base "$GATE_BASE"
-   ```
-   Note: `--host-profile linux-ci` is intentionally rejected on `darwin` (macOS must run `macos-full`).
-3. Protect truth, referee, and CI governance files in `CODEOWNERS`:
-   `.referee`, `.gitmodules`, `scripts/referee-exec.sh`, `spec/`, `rules/`, `rule_tests/`, `tests/include/`, `CMakeLists.txt`, `sgconfig.yml`, `AGENTS.md`, `CLAUDE.md`, and your CI workflow file.
+1. **Full git history & no PR submodule checkout:** fetch full history + tags (for merge-base diff) with `submodules: false`.
+2. **Target-branch Trusted-SHA bootstrap:** resolve the `.referee` gitlink SHA from `origin/<target-branch>`, clone `native-referee` outside `$PWD` (e.g. `/tmp/trusted-referee`), check out that exact SHA detached, and invoke `/tmp/trusted-referee/bin/doctor` and `verify-gate` directly. Only on the initial onboarding PR (when `origin/<target-branch>` has no `.referee` yet), allow a one-time verified fallback (`CI_REFEREE_BOOTSTRAP_SHA == HEAD_SHA` → `GATE_BASE=HEAD`), then delete `CI_REFEREE_BOOTSTRAP_SHA` immediately after merge.
+3. **Override-proof CI environment:** set `CI=true`, register any runner-specific env vars in `spec/architecture.json["ci_env_vars"]`, export `PYTHONDONTWRITEBYTECODE=1`, and set container-safe `ASAN_OPTIONS="detect_leaks=0:abort_on_error=0:halt_on_error=1:use_sigaltstack=0"`.
+4. **Pinned Linux toolchain + `--host-profile linux-ci`:** run inside a pinned Linux environment built from `Dockerfile.ci` (or equivalent pinned `clang++`, `cmake >= 3.20`, `ninja >= 1.10`, `ccache >= 4.0`, `python3 >= 3.11`, JDK `8+`, pinned `ast-grep`) and pass `--host-profile linux-ci` (rejected on `darwin`).
+5. **Double-protected CI config & branch protection:** add the platform's CI config path(s) (e.g. `.github/workflows/**`, `.gitlab-ci.yml`, `Jenkinsfile`) and `Dockerfile.ci` to **both** `spec/architecture.json["protected_globs"]` and `CODEOWNERS`, and require this check on the protected default branch.
+6. **Failure log retention:** upload `.harness/logs/*.log` as build artifacts on failure for post-mortem (`./calibrate autopsy`).
 
 ---
 
@@ -243,7 +142,7 @@ Never execute the pull request branch's own `.referee` checkout in CI — a PR c
 
 | Command | Flags & Behavior |
 | --- | --- |
-| `./bin/init <target_dir> --name <pkg> --prefix <abi>` | Generates a white-box C++20 tri-platform skeleton in an empty directory. |
+| `./bin/init <target_dir> --name <pkg> --prefix <abi>` | Generates the full C++20 tri-platform chassis (shims, sysroot, rules, guards, skills, vectors, canary seed, CI Dockerfile) in an empty directory. |
 | `./bin/doctor [--repo-root <repo>] [--host-profile {macos-full,linux-ci}] [--json] [--install-hooks]` | Probes toolchain prerequisites and optionally installs the git `pre-commit` hook (`./verify-fast`). |
 | `./bin/verify-fast [--repo-root <repo>] [--host-profile {macos-full,linux-ci}] [--no-cache] [--filter <sub_str>]` | Runs all fast-lane slots (ast-grep, header/docs sensors, CMake + Ninja + ccache build and tests). |
 | `./bin/verify-gate --repo-root <repo> [--host-profile {macos-full,linux-ci}] [--base <ref>]` | Runs anti-cheat guard checks plus uncached fast/gate verification against `--base` (default: `spec/architecture.json` `baseline_ref`). |

@@ -1,15 +1,37 @@
 {
   "baseline_ref": "main",
+  "ci_env_vars": [],
   "protected_globs": [
     "spec/**",
+    "evals/**",
+    ".agents/**",
+    ".claude/**",
+    ".pi/**",
+    ".qwen/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "QWEN.md",
+    "CMakeLists.txt",
+    "sgconfig.yml",
+    ".referee",
+    ".gitmodules",
+    "CODEOWNERS",
+    "Dockerfile.ci",
+    "scripts/referee-exec.sh",
+    "scripts/protected-zone-guard.py",
+    "doctor",
+    "verify-fast",
+    "verify-gate",
+    "calibrate",
     "rules/**",
     "rule_tests/**",
     "tests/include/**",
-    "CMakeLists.txt",
-    "sgconfig.yml",
-    "AGENTS.md",
-    "CLAUDE.md"
+    "tests/shims/**",
+    ".cursorignore",
+    "opencode.json"
   ],
+  "anti_cheat_skip_scan_exclude": [],
   "slo": {
     "doctor_max_sec": 2.0,
     "verify_fast_max_sec": 10.0,
@@ -25,9 +47,13 @@
       "memory",
       "mutex",
       "thread",
+      "cstdint",
+      "cstddef",
       "jni.h",
       "napi/native_api.h",
-      "Foundation/Foundation.h"
+      "Foundation/Foundation.h",
+      "android/log.h",
+      "hilog/log.h"
     ],
     "include_prefixes": [
       "core/"
@@ -50,6 +76,7 @@
     ".c",
     ".cc",
     ".cpp",
+    ".cxx",
     ".h",
     ".mm",
     ".java",
@@ -60,9 +87,11 @@
   ],
   "known_top_level_dirs": [
     "core",
+    "evals",
     "include",
-    "rules",
     "rule_tests",
+    "rules",
+    "scripts",
     "spec",
     "tests"
   ],

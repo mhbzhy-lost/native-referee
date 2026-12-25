@@ -1,4 +1,11 @@
+# ast-grep project configuration: the single source of truth for Layer 3 AST rules.
+# Rules live in rules/<id>.yml; every id has a paired rule_tests/<id>-test.yml.
+# *.mm is parsed as C++ (ObjC++ message sends are error-tolerant in tree-sitter) and *.h as C99.
 ruleDirs:
   - rules
 testConfigs:
   - testDir: rule_tests
+languageGlobs:
+  cpp:
+    - "*.mm"
+    - "*.h"

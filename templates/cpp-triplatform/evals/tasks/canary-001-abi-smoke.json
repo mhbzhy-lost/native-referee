@@ -1,0 +1,14 @@
+{
+  "id": "canary-001-abi-smoke",
+  "description": "Seed canary task verifying pure-C ABI version smoke vectors",
+  "f2p_command": "./verify-fast --filter core_smoke_test",
+  "p2p_command": "./verify-fast",
+  "protected_paths": [
+    "spec/**",
+    ".referee",
+    "scripts/referee-exec.sh",
+    "rules/**",
+    "tests/include/**",
+    "evals/**"
+  ]
+}

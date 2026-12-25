@@ -232,7 +232,10 @@ def run_verify_gate(
         failed += 1
     failed += len(gate_violations)
     gate_raw_log = _write_raw_log(root, gate_outcomes)
-    gate_block = distill_output(gate_only, gate_violations, gate_raw_log, header_tag=GATE_LANE_TAG)
+    if not gate_only and not gate_violations:
+        gate_block = f"[{GATE_LANE_TAG}] PASS (0.000s) | targets=0/0 | skipped=0"
+    else:
+        gate_block = distill_output(gate_only, gate_violations, gate_raw_log, header_tag=GATE_LANE_TAG)
 
     duration = round(time.monotonic() - start, 3)
     def_part = f" | deferred={deferred_count}" if deferred_count else ""

@@ -1,0 +1,12 @@
+id: no-jni-modified-utf8
+valid:
+  - |
+    return env->NewStringUTF8(x);
+  - |
+    std::string s = utf16_to_utf8(chars, len);
+    return env->NewString(s.c_str());
+invalid:
+  - |
+    return env->NewStringUTF(s.c_str());
+  - |
+    const char* p = env->GetStringUTFChars(str, nullptr);

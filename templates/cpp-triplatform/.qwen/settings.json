@@ -1,0 +1,8 @@
+{
+  "context": {
+    "fileName": ["AGENTS.md", "QWEN.md"]
+  },
+  "fileFiltering": {
+    "respectGitIgnore": true
+  }
+}

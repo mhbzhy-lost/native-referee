@@ -359,7 +359,19 @@ HINT_NAPI_SCOPE = (
 )
 
 
-def _compile_hint(combined: str) -> str:
+def _api_header(root: Path) -> str:
+    """Configured project.api_header from spec/architecture.json, defaulting to include/mde/mde_c_api.h."""
+    try:
+        arch = json.loads((root / "spec" / "architecture.json").read_text(encoding="utf-8"))
+        proj = arch.get("project") if isinstance(arch, dict) else None
+        if isinstance(proj, dict) and isinstance(proj.get("api_header"), str) and proj["api_header"].strip():
+            return proj["api_header"].strip()
+    except (OSError, ValueError):
+        pass
+    return "include/mde/mde_c_api.h"
+
+
+def _compile_hint(combined: str, api_header: str = "include/mde/mde_c_api.h") -> str:
     low = combined.lower()
     if "undefined symbol" in low or "duplicate symbol" in low:
         return (
@@ -373,7 +385,10 @@ def _compile_hint(combined: str) -> str:
     if "objc" in low or "foundation" in low:
         return HINT_OBJC
     if "undeclared identifier" in low or "has not been declared" in low or "no member named" in low:
-        return HINT_DECLARE
+        return (
+            f'Declare what you call: add the C99 prototype to {api_header} or an extern "C" prototype in '
+            "the test. Every core/src/*.cpp is already linked; never #include a source file to reach a symbol."
+        )
     return "Fix the first `error:` line only (the rest are cascading); re-run with the repro command."
 
 
@@ -383,12 +398,12 @@ HINT_ZERO_CHECKS = (
 )
 
 
-def _fix_hint(summary: str, combined: str, vector_file: str | None) -> str:
+def _fix_hint(summary: str, combined: str, vector_file: str | None, api_header: str = "include/mde/mde_c_api.h") -> str:
     low = combined.lower()
     if summary.startswith("zero assertions executed"):
         return HINT_ZERO_CHECKS
     if summary.startswith("compile failed"):
-        return _compile_hint(combined)
+        return _compile_hint(combined, api_header)
     if summary.startswith("configure failed"):
         return "Fix the first `CMake Error` line (CMakeLists.txt or a globbed file name); the referee never guesses."
     if summary.startswith("codesign failed"):
@@ -456,7 +471,7 @@ def _run_test(test: _Test, cached: bool, root: Path) -> TargetResult:
     if result.ok and stats and int(stats.group(2)) <= 0:
         result.ok = False
         result.error_summary = "zero assertions executed (checks_run=0)"
-    result.fix_hint = _fix_hint(result.error_summary, f"{result.stderr}\n{result.stdout}", result.vector_file)
+    result.fix_hint = _fix_hint(result.error_summary, f"{result.stderr}\n{result.stdout}", result.vector_file, _api_header(root))
     return result
 
 
@@ -470,16 +485,16 @@ def _missing_tools_result(missing: list[str]) -> TargetResult:
     return _failed(missing[0], f"tool missing: {names} not found on PATH", 127, "", BUILD_TOOL_FIX_CMD, BUILD_TOOL_FIX_CMD)
 
 
-def _build_failed_result(test: _Test, build: _Build, bdir: Path) -> TargetResult:
+def _build_failed_result(test: _Test, build: _Build, bdir: Path, api_header: str = "include/mde/mde_c_api.h") -> TargetResult:
     repro = f"{CMAKE} --build {shlex.quote(str(bdir))} --target {test.name}"
     block = "\n".join(build.failed.get(test.name) or build.failed.get(CORE_OBJECT_TARGET, []))
     if build.configure_failed:
         summary = f"configure failed {_classify_returncode(build.returncode)}"
-        return _failed(test.name, summary, build.returncode, build.output, _fix_hint(summary, block, None), repro)
+        return _failed(test.name, summary, build.returncode, build.output, _fix_hint(summary, block, None, api_header), repro)
     if "codesign" in block and not DIAG_RE.search(block):
-        return _failed(test.name, "codesign failed", build.returncode, block, _fix_hint("codesign failed", block, None), repro)
+        return _failed(test.name, "codesign failed", build.returncode, block, _fix_hint("codesign failed", block, None, api_header), repro)
     summary = f"compile failed {_classify_returncode(build.returncode)}"
-    return _failed(test.name, summary, build.returncode, block, _fix_hint(summary, block, None), repro)
+    return _failed(test.name, summary, build.returncode, block, _fix_hint(summary, block, None, api_header), repro)
 
 
 def run_targets(ctx: ChangeContext, *, no_cache: bool = False, name_filter: str | None = None) -> list[TargetResult]:
@@ -519,7 +534,7 @@ def run_targets(ctx: ChangeContext, *, no_cache: bool = False, name_filter: str 
         if test.name not in active_set:
             continue
         if build.configure_failed or test.name in build.failed or CORE_OBJECT_TARGET in build.failed:
-            results.append(_build_failed_result(test, build, bdir))
+            results.append(_build_failed_result(test, build, bdir, _api_header(root)))
             continue
         binary = Path(test.command[0]) if test.command else bdir / test.name
         after = binary.stat().st_mtime_ns if binary.is_file() else 0

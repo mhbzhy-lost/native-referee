@@ -1,0 +1,38 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      ".referee/**": "deny"
+    },
+    "edit": {
+      ".referee/**": "deny",
+      ".gitmodules": "deny",
+      "CODEOWNERS": "deny",
+      "Dockerfile.ci": "deny",
+      "scripts/referee-exec.sh": "deny",
+      "scripts/protected-zone-guard.py": "deny",
+      "doctor": "deny",
+      "verify-fast": "deny",
+      "verify-gate": "deny",
+      "calibrate": "deny",
+      "spec/**": "deny",
+      "rules/**": "deny",
+      "rule_tests/**": "deny",
+      "evals/**": "deny",
+      "tests/include/**": "deny",
+      "tests/shims/**": "deny",
+      ".agents/**": "deny",
+      ".claude/**": "deny",
+      ".pi/**": "deny",
+      ".qwen/**": "deny",
+      ".cursorignore": "deny",
+      "opencode.json": "deny",
+      "AGENTS.md": "deny",
+      "CLAUDE.md": "deny",
+      "GEMINI.md": "deny",
+      "QWEN.md": "deny",
+      "CMakeLists.txt": "deny",
+      "sgconfig.yml": "deny"
+    }
+  }
+}

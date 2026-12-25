@@ -1,0 +1,23 @@
+id: no-adapter-raw-engine
+language: cpp
+severity: error
+message: Raw __PREFIX___engine_t pointer or non-handle engine call in adapter/platform layer
+note: >-
+  Adapters and platform facades must use core-managed uint64_t handles (__PREFIX___engine_handle_*)
+  instead of raw __PREFIX___engine_t* pointers or __PREFIX___engine_handle_get.
+files:
+  - adapters/**
+  - platforms/**
+rule:
+  any:
+    - kind: identifier
+      regex: "^__PREFIX___engine_handle_get$"
+    - kind: type_identifier
+      regex: "^__PREFIX___engine_handle_get$"
+    - all:
+        - any:
+            - kind: identifier
+            - kind: type_identifier
+        - regex: "^__PREFIX___engine_"
+        - not:
+            regex: "^__PREFIX___engine_handle_"

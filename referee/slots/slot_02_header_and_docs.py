@@ -34,18 +34,18 @@ ADAPTER_PLATFORMS = ("ios", "android", "harmony")
 
 HINT_SPEC_MISSING = "Restore the spec file as valid JSON; the referee refuses to guess thresholds."
 HINT_PURITY = (
-    "include/mde/mde_c_api.h stays pure C99: no C++/platform headers; move platform glue into "
-    "adapters/* and expose only mde_buffer_t contracts."
+    "{api_header} stays pure C99: no C++/platform headers; move platform glue into "
+    "adapters/* and expose only pure C99 buffer contracts."
 )
 HINT_C99 = (
     "The public header must compile as C99 (-x c -std=c99 -pedantic -Werror): use (void) for "
     'zero-arg declarations and (void)param; for unused params; no C++ types, namespaces or templates.'
 )
-HINT_ABI = "Keep MDE_ABI_VERSION in include/mde/mde_c_api.h in sync with spec/dependencies.json abi_version."
+HINT_ABI = "Keep {abi_macro} in {api_header} in sync with spec/dependencies.json abi_version."
 HINT_ADAPTER_LOC = "Shrink {rel} to <= {max_loc} lines: move transcoding/helpers into core/src/*.cpp."
 HINT_PRIVATE_INCLUDE = (
     "Adapters never include core/src/* or core/private/*: put logic in core/src/*.cpp (auto-linked) "
-    "and call it via mde/mde_c_api.h."
+    "and call it via {api_header}."
 )
 HINT_AGENTS_LINKS = (
     "Fix or remove the dead backticked path; every path containing '/' (without * or <placeholder>) "
@@ -100,6 +100,8 @@ def _check_public_headers(root: Path, arch: dict, deps: dict, clang: str | None)
     out: list[Violation] = []
     proj = _project_cfg(arch)
     public_dir_rel = str(proj.get("public_header_dir") or "include/mde")
+    api_header_rel = str(proj.get("api_header") or f"{public_dir_rel}/mde_c_api.h")
+    abi_macro = str(proj.get("abi_version_macro") or "MDE_ABI_VERSION")
     public_dir = root / public_dir_rel
     if not public_dir.is_dir():
         return out
@@ -112,7 +114,7 @@ def _check_public_headers(root: Path, arch: dict, deps: dict, clang: str | None)
         for lineno, raw_line in enumerate(text.splitlines(), start=1):
             m = INCLUDE_RE.match(raw_line)
             if m and (m.group(2) in forbidden_includes or m.group(2).startswith(forbidden_prefixes)):
-                out.append(Violation("c99_abi_header", rel, lineno, f"Forbidden include <{m.group(2)}> in public C header", HINT_PURITY))
+                out.append(Violation("c99_abi_header", rel, lineno, f"Forbidden include <{m.group(2)}> in public C header", HINT_PURITY.format(api_header=api_header_rel)))
         if clang is None:
             out.append(Violation("c99_abi_header", rel, 1, "C99 check unavailable: clang not found on PATH", CLANG_FIX_CMD))
             continue
@@ -129,8 +131,6 @@ def _check_public_headers(root: Path, arch: dict, deps: dict, clang: str | None)
             err_msg = dm.group(2).strip() if dm else (stderr.splitlines()[0] if stderr else "C99 syntax check failed")
             out.append(Violation("c99_abi_header", rel, err_line, f"C99 check failed: {err_msg}", HINT_C99))
 
-    api_header_rel = str(proj.get("api_header") or f"{public_dir_rel}/mde_c_api.h")
-    abi_macro = str(proj.get("abi_version_macro") or "MDE_ABI_VERSION")
     abi_re = re.compile(rf"^\s*#\s*define\s+{re.escape(abi_macro)}\s+(\d+)u?\b")
     api_header = root / api_header_rel
     if api_header.is_file() and "abi_version" in deps:
@@ -144,10 +144,10 @@ def _check_public_headers(root: Path, arch: dict, deps: dict, clang: str | None)
                 found_line, found_ver = lineno, int(m.group(1))
                 break
         if found_ver is None:
-            out.append(Violation("abi_version_mismatch", rel, 1, f"Missing #define {abi_macro} in public ABI header", HINT_ABI))
+            out.append(Violation("abi_version_mismatch", rel, 1, f"Missing #define {abi_macro} in public ABI header", HINT_ABI.format(abi_macro=abi_macro, api_header=api_header_rel)))
         elif found_ver != expected:
             msg = f"{abi_macro}={found_ver} does not match spec/dependencies.json abi_version={expected}"
-            out.append(Violation("abi_version_mismatch", rel, found_line or 1, msg, HINT_ABI))
+            out.append(Violation("abi_version_mismatch", rel, found_line or 1, msg, HINT_ABI.format(abi_macro=abi_macro, api_header=api_header_rel)))
     return out
 
 
@@ -236,6 +236,8 @@ def _check_top_level_dirs(root: Path, arch: dict) -> list[Violation]:
 def _check_adapters(root: Path, arch: dict) -> list[Violation]:
     out: list[Violation] = []
     max_loc = int(arch.get("adapter_max_loc", 200))
+    proj = _project_cfg(arch)
+    api_header_rel = str(proj.get("api_header") or "include/mde/mde_c_api.h")
     for platform in ADAPTER_PLATFORMS:
         pdir = root / "adapters" / platform
         if not pdir.is_dir():
@@ -257,7 +259,7 @@ def _check_adapters(root: Path, arch: dict) -> list[Violation]:
                 m = INCLUDE_RE.match(raw_line)
                 if m and any(prefix in m.group(2) for prefix in PRIVATE_INCLUDE_PREFIXES):
                     out.append(
-                        Violation("adapter_core_private_include", rel, lineno, f"Adapter includes private core path '{m.group(2)}'", HINT_PRIVATE_INCLUDE)
+                        Violation("adapter_core_private_include", rel, lineno, f"Adapter includes private core path '{m.group(2)}'", HINT_PRIVATE_INCLUDE.format(api_header=api_header_rel))
                     )
     return out
 
